@@ -10,6 +10,8 @@ This is only required if you are manually mounting and the Terraform scrpit did 
 
 ```bash
 sudo mkdir /mnt/weka
+```
+```bash
 sudo mount -t wekafs -o net=<interface>/<client-ip>/<netmask-bits>/<gateway-ip> -o num_cores=1 -o mgmt_ip=<management-ip> <backend-address>/default /mnt/weka
 weka
 ```
@@ -45,11 +47,15 @@ weka fs snapshot create default aspen
 ```
 ![Create Snap](./images/create_snap.png)
 
+
+U
 ```bash
 weka fs snapshot upload default aspen
 ```
 
 ![Upload Snap](./images/upload_snap.png)
+
+Take note of your snapshot locator.  We will need this for the restore.
 
 ```bash
 weka fs snapshot
