@@ -1,5 +1,9 @@
 # Using Grafana to Explore WEKA Metrics
 
+```{div} eyebrow part-2 of-2
+Grafana Lab · Part 2 of 2
+```
+
 ## Reviewing Preset Dashboards
 
 - To check for a metric not covered in your existing dashboards:
@@ -13,37 +17,29 @@
 
 ## Retrieving Metric Stat Names
 
+1.  On the **Pending IOs / IOs Per Interval** panel, open the menu (three dots) on the top right.
+2.  Go to **Inspect → Data**.
+3.  Select the **JSON** tab. The **expr** field contains the **PromQL (Prometheus Query Language)**, which includes the **metric name**.
 
-- On **Pending IOs / IOs Per Interval** Open a panel’s menu (three dots) on the top right
-- Go to **Inspect**
-- Select **Data**
-- Select **JSON** tab
-- The **expr** field contains the **PromQL (Prometheus Query Language)**
+    ![PromQL in the JSON tab](./images/grafana_json_expr.png)
 
-![JSON expr](./images/grafana_json_expr.png)
+4.  You can also use the **Query** tab to see the expression.
 
-- This query indicates the **metric name**
-- You can also use the **Query** tab to see the expression 
-
-![Query expr](./images/grafana_query_expr.png)
-
----
-
-
-## NO EXPLORE AVAILABLE
-
-Only users with an editor or administrator role, or a specific data sources explore role, have access to Explore by default
-
+    ![PromQL in the Query tab](./images/grafana_query_expr.png)
 
 ## Exploring Custom Metrics
 
-### Accessing the Explore Pane
+```{admonition} Don't see Explore?
+:class: note
 
+By default, only users with an editor or administrator role, or a specific data sources explore role, have access to Explore.
+```
+
+### Accessing the Explore Pane
 
 Open Explore, ensure the data source is set to Victoria Metrics, and enter the name of the metric of interest—for example, **ops_driver.read_bytes**. Labels such as **cluster_guid** can be applied to narrow the results to a specific cluster or component.
 
-Both the graph and the raw data points can be analyzed directly. For instance, querying **fs_stats.write_bytes** displays the per-node write activity. If this counter does not change over time, it indicates that no write operations occurred on that node during the observed period
-
+Both the graph and the raw data points can be analyzed directly. For instance, querying **fs_stats.write_bytes** displays the per-node write activity. If this counter does not change over time, it indicates that no write operations occurred on that node during the observed period.
 
 - Go to **Explore** from the Grafana sidebar
 - Choose the data source — typically: `Victoria Metrics`
@@ -64,8 +60,6 @@ Both the graph and the raw data points can be analyzed directly. For instance, q
 - Time range defaults to "last 1 hour" but can be adjusted
 - Run the query to see results
 
----
-
 ## Interpreting Results
 
 - Two result formats:
@@ -81,8 +75,6 @@ Both the graph and the raw data points can be analyzed directly. For instance, q
 - In this example, 17 time series are returned, indicating 17 nodes
 - The graph can be toggled between line, dot, or bar view (default: line)
 
----
-
 ## Working with Multiple Queries
 
 - Multiple queries can be added in the Explore pane
@@ -91,8 +83,6 @@ Both the graph and the raw data points can be analyzed directly. For instance, q
   - Results will show multiple values (e.g., Value A, Value B)
   - Each value can be renamed for clarity
   - You can hide specific queries to focus on others
-
----
 
 ## Notes
 

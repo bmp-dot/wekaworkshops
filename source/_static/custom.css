@@ -1,62 +1,201 @@
-/* Large WEKA logo + visible title */
-.navbar-brand {
-  display: flex !important;
-  align-items: center !important;
-  gap: 1px;                         /* space between logo and text */
-  color: #fff !important;            /* white text on dark navbar */
-  font-weight: 600;
-  font-size: 18px;
-  line-height: 1.2;
-  text-indent: 0 !important;
-  overflow: visible !important;
-  padding-left: 0 !important;
-  width: auto !important;
+/* WEKA Workshops. Theme colors are set in conf.py. */
+
+body {
+  --sd-color-primary: #6a00d1;
+  --sd-color-primary-highlight: #5200a3;
+  --sd-color-card-border: var(--color-background-border);
+  --admonition-font-size: 0.9rem;
+  --admonition-title-font-size: 0.9rem;
 }
 
-/* inject the logo before the text */
-.navbar-brand::before {
+/* Sidebar */
+.sidebar-logo { max-width: 170px; margin: 0; }
+.sidebar-tree .current-page > .reference { color: #fff; font-weight: 600; }
+.sidebar-tree .reference:hover { color: #fff; }
+
+/* Headings */
+article h1 { margin-bottom: 0.5rem; font-weight: 700; letter-spacing: -0.02em; }
+article h2 {
+  margin-top: 3rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--color-background-border);
+  border-radius: 0;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.eyebrow p { margin: 0 0 0.6rem; color: var(--color-brand-primary); font-size: 0.9rem; font-weight: 600; }
+
+/* Lab progress: one segment per part, filled up to the current one */
+.eyebrow { margin-bottom: 2rem; }
+.eyebrow::after {
   content: "";
-  display: inline-block;
-  width: 120px;                      /* same width as your original background box */
-  height: 50px;                      /* taller than before for large logo */
-  background: url('WEKA_logo.png') left center no-repeat;
-  background-size: auto 36px;        /* logo height */
-  flex-shrink: 0;
+  display: block;
+  height: 6px;
+  background: linear-gradient(90deg, #7a00e6 calc(100% * var(--part) / var(--of)), var(--color-background-border) 0);
+  --seg: calc((100% + 6px) / var(--of));
+  -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--seg) - 6px), transparent 0 var(--seg));
+  mask: repeating-linear-gradient(90deg, #000 0 calc(var(--seg) - 6px), transparent 0 var(--seg));
 }
+.part-1 { --part: 1; } .part-2 { --part: 2; } .part-3 { --part: 3; }
+.part-4 { --part: 4; } .part-5 { --part: 5; } .part-6 { --part: 6; }
+.of-2 { --of: 2; } .of-6 { --of: 6; }
 
-/* tweak for small screens */
-@media (max-width: 767px) {
-  .navbar-brand::before {
-    width: 140px;
-    background-size: auto 28px;
-  }
-  .navbar-brand {
-    font-size: 16px;
-    gap: 6px;
-  }
+/* Numbered lab steps. lab.js swaps the number for a button you can check off. */
+article section:not(.landing) > ol { padding-left: 0; list-style: none; counter-reset: step; }
+article section:not(.landing) > ol > li {
+  position: relative;
+  margin-bottom: 1.75rem;
+  padding-left: 3rem;
+  counter-increment: step;
 }
-
-img {
-  max-width: 50%;
-  height: auto;
-}
-
-.bs-sidenav {
-  position: fixed;
-  top: 70px; /* Adjust based on your navbar height */
+article section:not(.landing) > ol:not(.checkable) > li::before { content: counter(step); }
+article section:not(.landing) > ol:not(.checkable) > li::before,
+.step-check {
+  position: absolute;
+  top: -0.1rem;
   left: 0;
-  margin-left: 20px; /* Add this line */
-  width: 250px; /* Adjust as needed */
-  overflow-y: auto;
-  max-height: 90vh;
-  z-index: 1000;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #6a00d1;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 2rem;
+  text-align: center;
 }
+.step-check { padding: 0; border: 0; cursor: pointer; }
+.step-check:hover { box-shadow: 0 0 0 4px rgb(122 0 230 / 25%); }
+.step-check:focus-visible { outline: 3px solid var(--color-brand-primary); outline-offset: 3px; }
+.step-check[aria-pressed="true"] { background: #0b7a43; }
+li.done > :not(.step-check) { opacity: 0.5; }
 
-img.bordered {
-  border: 2px solid #888;
-  border-radius: 6px;
+/* Code: dark in both modes, like the terminal it gets pasted into */
+div.highlight { border-radius: 8px; }
+div.highlight pre { border-radius: 8px; background: #1b1030; }
+
+/* Screenshots */
+article img {
+  display: block;
+  width: auto;
+  max-width: min(100%, 600px);
+  max-height: 520px;
+  margin: 1rem 0;
+  border: 1px solid var(--color-background-border);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgb(22 11 43 / 12%);
 }
+article img.bordered { max-width: 100%; }
+article img.can-zoom { cursor: zoom-in; }
+article img.can-zoom:focus-visible { outline: 3px solid var(--color-brand-primary); outline-offset: 3px; }
 
-img[src$="WorkshopLogo.png"] {
-  margin-top: 40px !important;
+.zoom-dialog {
+  max-width: 96vw;
+  max-height: 96vh;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: zoom-out;
+}
+.zoom-dialog::backdrop { background: rgb(12 6 24 / 85%); }
+.zoom-dialog img { display: block; max-width: 96vw; max-height: 96vh; }
+
+/* Data flow diagram: an ordered list drawn as connected boxes */
+.flow ol { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin: 1.5rem 0; padding: 0; list-style: none; }
+.flow ol > li {
+  position: relative;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--color-brand-primary);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.flow li p { margin: 0 !important; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -1.5rem; transform: translateY(-50%); color: var(--color-brand-primary); }
+
+.landing .sd-container-fluid { padding: 0; }
+.landing .sd-row { margin: 0; }
+.landing .sd-row > .sd-col { padding-left: 0; padding-right: 0; }
+
+/* Landing page. The hero shows the headline, so the real h1 is for screen readers. */
+.landing > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+body:has(.landing) .toc-drawer { display: none; }
+body:has(.landing) .content { width: 66rem; max-width: 100%; }
+
+.landing .hero.container {
+  position: relative;
+  clear: both;
+  margin: 0 0 2.5rem;
+  padding: 5rem 3.5rem;
+  overflow: hidden;
+  border-radius: 20px;
+  background: #160b2b;
+  color: #e6dcf7;
+}
+.hero > :not(.hero-art) { position: relative; }
+.hero .hero-title {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(2.6rem, 6vw, 4.75rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+.hero .hero-tagline { max-width: 24rem; margin: 1.5rem 0 2rem; font-size: 1.2rem; line-height: 1.5; }
+.hero p { margin: 0; }
+.landing .hero-button.sd-btn {
+  padding: 0.75rem 1.5rem;
+  border-radius: 10px;
+  background: #fff;
+  color: #3b0a7a !important;
+  font-weight: 700;
+  text-decoration: none;
+}
+.landing .hero-button.sd-btn:hover { background: #e2ccff; }
+.hero-art { position: absolute; inset: 0 0 0 auto; width: 50%; height: 100%; }
+.hero-art path { fill: #7a00e6; }
+.hero-art g:nth-child(2) path { fill: #9a3cff; }
+.hero-art g:nth-child(3) path { fill: #c69bff; }
+
+.landing .lab-card { overflow: hidden; border-radius: 16px; background: var(--color-background-secondary); color: inherit; }
+.landing .lab-card .sd-card-body { padding: 0 2rem 2rem; }
+.lab-art { display: block; width: calc(100% + 4rem); margin: 0 -2rem 1.75rem; background: #160b2b; }
+.lab-art text { fill: #d9d2e8; font: 600 15px var(--font-stack); text-anchor: middle; }
+.lab-art .node > * { fill: #2a1650; stroke: #9a3cff; stroke-width: 2; }
+.lab-art .node circle { fill: #7dffb0; stroke: none; }
+.lab-art .node .line { fill: none; }
+.lab-art .wire { stroke: #5a35a0; stroke-width: 2; stroke-dasharray: 5 7; }
+.lab-art .packets rect { fill: #d9b8ff; }
+.lab-art .packets rect:nth-child(1) { transform: translateX(300px); }
+.lab-art .packets rect:nth-child(2) { transform: translateX(350px); }
+.lab-art .packets rect:nth-child(3) { transform: translateX(580px); }
+.lab-art .gridline { stroke: #2f1c56; stroke-width: 1; }
+.lab-art .area { fill: #7a00e6; opacity: 0.3; }
+.lab-art .series { fill: none; stroke: #c69bff; stroke-width: 3; stroke-linejoin: round; }
+.landing .lab-title { margin: 0 0 0.5rem; font-size: 1.6rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+.landing ol.lab-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.25rem 2rem; margin: 1.25rem 0 0; }
+.landing ol.lab-steps ::marker { color: var(--color-brand-primary); font-weight: 700; }
+.landing ol.lab-steps a { text-decoration: none; font-weight: 550; }
+.landing ol.lab-steps a:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-art g { animation: slide-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .hero-art g:nth-child(2) { animation-delay: 0.1s; }
+  .hero-art g:nth-child(3) { animation-delay: 0.2s; }
+  .lab-art .packets rect { animation: travel 4.5s linear infinite; }
+  .lab-art .packets rect:nth-child(2) { animation-delay: -1.5s; }
+  .lab-art .packets rect:nth-child(3) { animation-delay: -3s; }
+  .lab-art .series { stroke-dasharray: 1; animation: draw 2s ease-out; }
+}
+@keyframes slide-in { from { transform: translate(-300px, -300px); opacity: 0; } }
+@keyframes travel { from { transform: translateX(250px); } to { transform: translateX(650px); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+@media (max-width: 700px) {
+  .landing .hero.container { padding: 3rem 1.5rem; }
+  .hero-art { opacity: 0.35; }
+  .lab-art text { font-size: 26px; }
+  article section:not(.landing) > ol > li { padding-left: 2.5rem; }
 }

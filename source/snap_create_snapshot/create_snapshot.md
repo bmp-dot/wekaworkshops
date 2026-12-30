@@ -1,72 +1,90 @@
 # Create Snapshot
 
-###  Generate data from clients
-We will SSH to the clients and create a sample data set.  This data set will then be restored to a new cluster.
+```{div} eyebrow part-3 of-6
+Snap2Obj Lab · Part 3 of 6
+```
 
+You will SSH to the clients, create a sample data set, and snapshot it. That data will then be restored to a new cluster.
 
+## Mount the Azure client
 
-### Mount Azure Client
-This is only required if you are manually mounting and the Terraform scrpit did not mount
+```{note}
+Only needed if the Terraform script did not mount the file system for you. Replace the interface and IP addresses with your own.
+```
 
 ```bash
 sudo mkdir /mnt/weka
 ```
+
 ```bash
-sudo mount -t wekafs -o net=<interface>/<client-ip>/<netmask-bits>/<gateway-ip> -o num_cores=1 -o mgmt_ip=<management-ip> <backend-address>/default /mnt/weka
-weka
+sudo mount -t wekafs \
+  -o net=<interface>/<client-ip>/<netmask-bits>/<gateway-ip> \
+  -o num_cores=1 \
+  -o mgmt_ip=<management-ip> \
+  <backend-address>/default /mnt/weka
 ```
 
 ```bash
 chmod 777 /mnt/weka
 ```
-```bash
-cd /mnt/weka
-```
 
-### Create Test Data
-We will create a small sample of test data using **dd**
+## Create test data
 
-```bash
-for i in $(seq -w 1 10); do dd if=/dev/zero of="$(hostname)_file_part${i}.img" bs=50M count=10 status=progress; done
-```
+1.  Go to the mounted file system.
 
-### Take md5sum 
+    ```bash
+    cd /mnt/weka
+    ```
 
-We will do an md5sum on the test data to compare after snapshot restore.  Copy the output to a text file for refrence.
+2.  Create a small sample of test data using **dd**.
 
-```bash
-md5sum *
-```
+    ```bash
+    for i in $(seq -w 1 10); do
+      dd if=/dev/zero of="$(hostname)_file_part${i}.img" bs=50M count=10 status=progress
+    done
+    ```
 
-```{image} ./images/md5sum.png
-:class: bordered
-:alt: md5sum
-```
+3.  Take an md5sum of the test data to compare after the restore. Copy the output to a text file for reference.
 
-### Create and Upload Snapshot
+    ```bash
+    md5sum *
+    ```
 
-#### Create Snapshot
-```bash
-weka fs snapshot create default aspen
-```
-```{image} ./images/create_snap.png
-:class: bordered
-:alt: Create Snap
-```
+    ```{image} ./images/md5sum.png
+    :class: bordered
+    :alt: md5sum output
+    ```
 
-#### Upload Snapshot to Remote Object Store
-```bash
-weka fs snapshot upload default aspen
-```
+## Create and upload the snapshot
 
-```{image} ./images/upload_snap.png
-:class: bordered
-:alt: Upload Snap
-```
+1.  Create the snapshot.
 
-Take note of your snapshot locator.  We will need this for the restore.
+    ```bash
+    weka fs snapshot create default aspen
+    ```
 
-### List Snapshots
-```bash
-weka fs snapshot
-````
+    ```{image} ./images/create_snap.png
+    :class: bordered
+    :alt: Snapshot create output
+    ```
+
+2.  Upload it to the remote object store.
+
+    ```bash
+    weka fs snapshot upload default aspen
+    ```
+
+    ```{image} ./images/upload_snap.png
+    :class: bordered
+    :alt: Snapshot upload output with the object store locator
+    ```
+
+    ```{important}
+    Take note of your snapshot locator. You will need it for the restore.
+    ```
+
+3.  List your snapshots.
+
+    ```bash
+    weka fs snapshot
+    ```

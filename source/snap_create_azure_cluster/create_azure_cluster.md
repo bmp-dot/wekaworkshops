@@ -1,109 +1,107 @@
 # Create WEKA Azure Cluster
 
-###  Overview
-Creating the clusters will be done with [WEKA CDM](https://cloud.weka.io). This will generate a Terraform file that is used to create the WEKA cluster.  
+```{div} eyebrow part-1 of-6
+Snap2Obj Lab · Part 1 of 6
+```
 
-**Prerequisites**
+You will create the cluster with [WEKA CDM](https://cloud.weka.io) (Cloud Deployment Manager). It generates a Terraform file, which you then apply to build the cluster.
 
-- Admin Access in Azure
-    - Resource Group created in Azure.  If using the WEKA lab use **East-US**
+```{admonition} Before you start
+:class: tip
+
+- Admin access in Azure
+- A resource group created in Azure. If using the WEKA lab, use **East-US**
 - WEKA CDM access
 - Experience with Terraform
-
-### CDM Generate Config
-
-1.  In [WEKA CDM](https://cloud.weka.io) choose **Azure**
-
-```{image} ./images/cdm.png
-:width: 50%
-:class: zoomable
-:alt: CDM
 ```
 
-2.  Fill out the required fields on the Basic page that don't have defaults
+## Generate the config in CDM
+
+1.  In [WEKA CDM](https://cloud.weka.io), choose **Azure**.
+
+    ```{image} ./images/cdm.png
+    :class: zoomable
+    :alt: WEKA CDM cloud provider selection
+    ```
+
+2.  On the **Basic Configuration** page, fill out the required fields that don't have defaults:
+
     - Cluster Name
     - Subscription ID
-    - Deployment Resource Group Nam
+    - Deployment Resource Group Name
     - Vnet Resource Group Name
 
-```{image} ./images/cdm_basic.png
-:width: 50%
-:class: zoomable
-:alt: CDM Basic
-```
+    ```{image} ./images/cdm_basic.png
+    :class: zoomable
+    :alt: CDM Basic Configuration page
+    ```
 
-3.  On the Network Configuration page 
+3.  On the **Network Configuration** page:
+
     - Change "Create Vnet and Subnet" to **Yes**
     - Change "Assign Public IP" to **Yes**
 
-```{note}
-We are assigning a public IP in the lab so we can connect remotely.
-```
+    ```{note}
+    We are assigning a public IP in the lab so we can connect remotely.
+    ```
 
-```{image} ./images/cdm_network.png
-:width: 50%
-:class: zoomable
-:alt: CDM Network
-```
+    ```{image} ./images/cdm_network.png
+    :class: zoomable
+    :alt: CDM Network Configuration page
+    ```
 
-4.  On the Security Configuration page change 
+4.  On the **Security Configuration** page:
+
     - Change "Create Network Security Group" to **Yes**
-    - On "Allowable CIDR for TCP Port 22 Access" add **0.0.0.0/0**
-    - On "Allowable CIDR for TCP Port 14000 Access" add **0.0.0.0/0**
+    - On "Allowable CIDR for TCP Port 22 Access", add **0.0.0.0/0**
+    - On "Allowable CIDR for TCP Port 14000 Access", add **0.0.0.0/0**
 
-```{note}
-We are using 0.0.0.0/0 in the lab so we can connect remotely. In a production deployment these should be set to valid ranges.
-```
+    ```{warning}
+    We are using 0.0.0.0/0 in the lab so we can connect remotely. In a production deployment, set these to valid ranges.
+    ```
 
-```{image} ./images/cdm_security.png
-:width: 50%
-:class: zoomable
-:alt: CDM Security
-```
+    ```{image} ./images/cdm_security.png
+    :class: zoomable
+    :alt: CDM Security Configuration page
+    ```
 
-5.  On the Clients page change 
-    - Change "Deploy WEKA stateless clients" to **yes**
-    - Set "Number of Clients to **3**.
-    - Change :Machine Type of Clients" to **Standard_D4s_v3**
+5.  On the **Clients** page:
 
+    - Change "Deploy WEKA stateless clients" to **Yes**
+    - Set "Number of Clients" to **3**
+    - Change "Machine Type of Clients" to **Standard_D4s_v3**
 
-```{image} ./images/cdm_clients.png
-:width: 50%
-:class: zoomable
-:alt: CDM Clients
-```
+    ```{image} ./images/cdm_clients.png
+    :class: zoomable
+    :alt: CDM Clients page
+    ```
 
-6.  On the right hand side download the generated Terraform file
+6.  On the right-hand side, download the generated Terraform file.
 
-```{image} ./images/tf_download.png
-:width: 50%
-:class: zoomable
-:alt: Terraform
-```
+    ```{image} ./images/tf_download.png
+    :class: zoomable
+    :alt: Terraform file download in CDM
+    ```
 
-### Create Cluster 
+## Create the cluster
 
-7.  Run **terrafrom init** and **terraform apply**.  You should get an output simialr to the below.
+1.  From the folder with your Terraform file, initialize and apply it.
 
-```{image} ./images/tf_output.png
-:class: bordered
-:alt: Terraform Output
-```
+    ```bash
+    terraform init
+    terraform apply
+    ```
 
-<!--
-8.  Once Terrform completes you will need to logon to the **Azure Portal** and add an inbound **14000** rule to your SG.
+    You should get output similar to this:
 
-```{image} ./images/azure_inbound.png
-:width: 50%
-:class: zoomable
-:alt: Azure SG
-```
--->
+    ```{image} ./images/tf_output.png
+    :class: bordered
+    :alt: Terraform apply output
+    ```
 
-8.  Retrive your WEKA admin password from the Azure Key Vault.  Navigate to the newly created Key Vault >> Objects >> Secrets > weka password >> current version >> show secret value
+2.  Retrieve your WEKA admin password from the Azure Key Vault. Go to the newly created Key Vault, then **Objects → Secrets → weka password → current version → Show secret value**.
 
-```{image} ./images/weka_secret.png
-:width: 80%
-:class: zoomable
-:alt: WEKA Secret
-```
+    ```{image} ./images/weka_secret.png
+    :class: zoomable
+    :alt: WEKA admin password secret
+    ```

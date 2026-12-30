@@ -1,69 +1,92 @@
-# Setup Snap2Object
+# Set Up Snap2Object
 
-###  Overview
-Once the WEKA cluster is created in Azure we will now create a blob and connect to the WEKA cluster.  This is the location WEKA will store snapshots data.  These snapshops will be later used to restore to a new cluster.
-
-**Prerequisites**
-
-- Admin Access in Azure
-
-### Azure Setup
-We need to create a remote Object Store in Azure to connect to WEKA.
-
-1.  Logon to the **Azure Portal** and start **Cloud Shell**
-
-![Cloud Shell](./images/cloud_shell.png)
-
-2.  Azure Blob Storage containers reside within a storage account. So we need to create a new storage account.
-
-```bash
-az storage account create --name $STORAGE_ACCOUNT_NAME --resource-group $RG --location $LOCATION --sku Standard_LRS
+```{div} eyebrow part-2 of-6
+Snap2Obj Lab · Part 2 of 6
 ```
 
-3.  Now, create the container within your storage account. This is the equivalent of an S3 bucket in Azure.
+With the WEKA cluster running in Azure, you will now create a blob container and connect it to the cluster. This is where WEKA will store snapshot data, which you will later restore to a new cluster.
 
-```bash
-az storage container create --name $CONTAINER_NAME --account-name $STORAGE_ACCOUNT_NAME 
+```{admonition} Before you start
+:class: tip
+
+- Admin access in Azure
 ```
 
-4.  Retrive your secret key
-[Warning] This output may compromise security by showing the following secrets.  Only do this in a lab environemnt.
+## Create the object store in Azure
 
-```bash
-az storage account keys list --account-name $STORAGE_ACCOUNT_NAME  --query "[0].{keyName:keyName, value:value}" --output json
-```
+1.  Log on to the **Azure Portal** and start **Cloud Shell**.
 
-![Secret Key](./images/azure_secret.png)
+    ```{image} ./images/cloud_shell.png
+    :class: bordered
+    :alt: Cloud Shell button in the Azure Portal
+    ```
 
-5. SSH into on of your WEKA Backends.  The location of the .pem file is in your Terraform output
-```bash
-ssh -i $SSH_KEY.pem weka@$BACKEND_PUBLIC_IP
-```
+2.  Azure Blob Storage containers live inside a storage account, so create a storage account first.
 
-### WEKA Setup
-We will now connect the Azure blob to WEKA for remote Snapshots.  
+    ```bash
+    az storage account create \
+      --name $STORAGE_ACCOUNT_NAME \
+      --resource-group $RG \
+      --location $LOCATION \
+      --sku Standard_LRS
+    ```
 
+3.  Create the container within your storage account. This is the Azure equivalent of an S3 bucket.
 
-1. Add a remote bucket to your WEKA cluster. You will need the following vaules from the previous steps
+    ```bash
+    az storage container create \
+      --name $CONTAINER_NAME \
+      --account-name $STORAGE_ACCOUNT_NAME
+    ```
 
-    - STORAGE_ACCOUNT_NAME
-    - CONTAINER_NAME
-    - STORAGE_ACCOUNT_ACCESS_KEY
+4.  Retrieve your secret key.
 
-```bash
-weka fs tier s3 add azure-obs --site local --obs-name default-local --obs-type AZURE --hostname $STORAGE_ACCOUNT_NAME.blob.core.windows.net --port 443 --bucket $CONTAINER_NAME --access-key-id $STORAGE_ACCOUNT_NAME --secret-key $STORAGE_ACCOUNT_ACCESS_KEY --protocol https --auth-method AWSSignature4
-```
+    ```{warning}
+    This prints a secret to your terminal. Only do this in a lab environment.
+    ```
 
-2. Attatch the buckt to your **default** file system 
+    ```bash
+    az storage account keys list \
+      --account-name $STORAGE_ACCOUNT_NAME \
+      --query "[0].{keyName:keyName, value:value}" \
+      --output json
+    ```
 
-```bash
-weka fs tier s3 attach default azure-obs --mode remote
-```
+    ```{image} ./images/azure_secret.png
+    :class: bordered
+    :alt: Storage account key output
+    ```
 
+5.  SSH into one of your WEKA backends. The location of the .pem file is in your Terraform output.
 
+    ```bash
+    ssh -i $SSH_KEY.pem weka@$BACKEND_PUBLIC_IP
+    ```
 
+## Connect it to WEKA
 
+1.  Add the remote bucket to your WEKA cluster. You will need these values from the previous steps:
 
+    - `STORAGE_ACCOUNT_NAME`
+    - `CONTAINER_NAME`
+    - `STORAGE_ACCOUNT_ACCESS_KEY`
 
+    ```bash
+    weka fs tier s3 add azure-obs \
+      --site local \
+      --obs-name default-local \
+      --obs-type AZURE \
+      --hostname $STORAGE_ACCOUNT_NAME.blob.core.windows.net \
+      --port 443 \
+      --bucket $CONTAINER_NAME \
+      --access-key-id $STORAGE_ACCOUNT_NAME \
+      --secret-key $STORAGE_ACCOUNT_ACCESS_KEY \
+      --protocol https \
+      --auth-method AWSSignature4
+    ```
 
+2.  Attach the bucket to your **default** file system.
 
+    ```bash
+    weka fs tier s3 attach default azure-obs --mode remote
+    ```

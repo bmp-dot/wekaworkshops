@@ -14,11 +14,6 @@
 # import sys
 # sys.path.insert(0, os.path.abspath('.'))
 
-import os
-import sys
-import sphinx_bootstrap_theme
-import sphinx_fontawesome
-
 # -- Project information -----------------------------------------------------
 
 project = 'WEKA HOLs'
@@ -38,13 +33,9 @@ release = '1.0.0'
 extensions = [
     'sphinx.ext.todo',
     'sphinx.ext.ifconfig',
-    'sphinxcontrib.fulltoc',
     'sphinx_copybutton',
-    'sphinx_fontawesome',
+    'sphinx_design',
     'myst_parser']
-
-# Add any paths that contain templates here, relative to this directory.
-templates_path = ['_templates']
 
 # The suffix(es) of source filenames.
 # You can specify multiple suffix as a list of string:
@@ -66,10 +57,11 @@ master_doc = 'index'
 # This pattern also affects html_static_path and html_extra_path.
 #exclude_patterns = []
 
-exclude_patterns = ['build', 'Thumbs.db', '.DS_Store']
+exclude_patterns = ['build', 'requirements.txt', 'Thumbs.db', '.DS_Store']
 
 # The name of the Pygments (syntax highlighting) style to use.
-pygments_style = 'sphinx'
+pygments_style = 'monokai'
+pygments_dark_style = 'monokai'
 
 # If true, `todo` and `todoList` produce output, else they produce nothing.
 todo_include_todos = True
@@ -83,108 +75,56 @@ latex_toplevel_sectioning = 'section'
 
 # -- Options for HTML output -------------------------------------------------
 
-# The theme to use for HTML and HTML Help pages.  See the documentation for
-# a list of builtin themes.
-#
-#html_theme = 'alabaster'
-#html_theme = 'sphinxawesome_theme'
-html_theme = 'bootstrap'
-html_theme_path = sphinx_bootstrap_theme.get_html_theme_path()
+# Furo: https://pradyunsg.me/furo/
+# Colors live here; everything else visual is in _static/custom.css.
+html_theme = 'furo'
 
-# Add any paths that contain custom static files (such as style sheets) here,
-# relative to this directory. They are copied after the builtin static files,
-# so a file named "default.css" will overwrite the builtin "default.css".
 html_static_path = ['_static']
 
-
-html_logo = "_static/WEKA_logo.svg"
+html_title = "WEKA Workshops"
+html_logo = "_static/WEKA_logo.png"
 html_favicon = "_static/favicon.ico"
 
-html_js_files = [
-    'zoom.js',
-]
-
-html_css_files = [
-    'custom.css',
-    'bootstrap-sphinx.css',
-]
+html_js_files = ['lab.js']
+html_css_files = ['custom.css']
 
 html_baseurl = 'https://wekaworkshops.dev'
-html_extra_path = [
-    "_headers",
-]
-
-html_sidebars = {'**': ['localtoc.html']}
-
-html_title = ""
+html_extra_path = ["_headers"]
 
 html_show_sphinx = False
 
+# The sidebar is dark in both modes because the logo wordmark is white.
+_shared = {
+    "color-sidebar-background": "#160b2b",
+    "color-sidebar-background-border": "#2b1a4d",
+    "color-sidebar-brand-text": "#ffffff",
+    "color-sidebar-caption-text": "#b79bf0",
+    "color-sidebar-link-text": "#d9d2e8",
+    "color-sidebar-link-text--top-level": "#d9d2e8",
+    "color-sidebar-item-background--current": "#331c61",
+    "color-sidebar-item-background--hover": "#26134a",
+    "color-sidebar-item-expander-background--hover": "#3d2370",
+    "color-sidebar-search-background": "#21113f",
+    "color-sidebar-search-background--focus": "#2a1650",
+    "color-sidebar-search-border": "#2b1a4d",
+    "color-sidebar-search-text": "#ffffff",
+    "color-sidebar-search-icon": "#b79bf0",
+}
+
 html_theme_options = {
-    # Navigation bar title. (Default: ``project`` value)
-    'navbar_title': "Workshops",
-    
-
-
-    # Tab name for entire site. (Default: "Site")
-    
-    'navbar_site_name': "",
-    'navbar_logo': "WEKA_Logo.png",
-
-    # Render the next and previous page links in navbar. (Default: true)
-    
-    #'navbar_sidebarrel': True,
-    'navbar_sidebarrel': False,
-
-    # Render the current pages TOC in the navbar. (Default: true)
-    
-    #'navbar_pagenav': True,
-    'navbar_pagenav': False,
-
-    # Tab name for the current pages TOC. (Default: "Page")
-    #'navbar_pagenav_name': "Lab Modules",
-	'navbar_pagenav_name': "Page",
-
-    # Global TOC depth for "site" navbar tab. (Default: 1)
-    # Switching to -1 shows all levels.
-    'globaltoc_depth': 2,
-
-    # Include hidden TOCs in Site navbar?
-    #
-    # Note: If this is "false", you cannot have mixed ``:hidden:`` and
-    # non-hidden ``toctree`` directives in the same page, or else the build
-    # will break.
-    #
-    # Values: "true" (default) or "false"
-    'globaltoc_includehidden': "true",
-
-    # HTML navbar class (Default: "navbar") to attach to <div> element.
-    # For black navbar, do "navbar navbar-inverse"
-    'navbar_class': "navbar-inverse",
-
-    # Fix navigation bar to top of page?
-    # Values: "true" (default) or "false"
-    'navbar_fixed_top': "true",
-
-    # Location of link to source.
-    # Options are "nav" (default), "footer" or anything else to exclude.
-    'source_link_position': "footer",
-
-    # Bootswatch (http://bootswatch.com/) theme.
-    #
-    # Options are nothing (default) or the name of a valid theme
-    # such as "cosmo" or "sandstone".
-    #
-    # The set of valid themes depend on the version of Bootstrap
-    # that's used (the next config option).
-    #
-    # Currently, the supported themes are:
-    # - Bootstrap 2: https://bootswatch.com/2
-    # - Bootstrap 3: https://bootswatch.com/3
-    #'bootswatch_theme': "united",
-    #'bootswatch_theme': "darkly",
-
-    # Choose Bootstrap version.
-    # Values: "3" (default) or "2" (in quotes)
-    'bootstrap_version': "3",
+    "sidebar_hide_name": True,
+    "light_css_variables": {
+        **_shared,
+        "color-brand-primary": "#6a00d1",
+        "color-brand-content": "#6a00d1",
+        "color-brand-visited": "#6a00d1",
+    },
+    "dark_css_variables": {
+        **_shared,
+        "color-brand-primary": "#b88cff",
+        "color-brand-content": "#b88cff",
+        "color-brand-visited": "#b88cff",
+        "color-background-primary": "#120d1c",
+        "color-background-secondary": "#1a1328",
+    },
 }

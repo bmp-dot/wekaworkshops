@@ -5,13 +5,10 @@ name = "pypi"
 
 [packages]
 sphinx = "*"
-sphinx-bootstrap-theme = "*"
+furo = "*"
+sphinx-design = "*"
 sphinx-copybutton = "*"
-sphinx-fontawesome = "*"
-sphinxcontrib-fulltoc = "*"
-jinja2 = "*"
 myst-parser = "*"
-sphinxawesome-theme = "*"
 
 [dev-packages]
 

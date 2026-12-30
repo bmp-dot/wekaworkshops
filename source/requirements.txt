@@ -1,7 +1,5 @@
 sphinx
-sphinx-bootstrap-theme
-sphinx-fontawesome
-sphinxcontrib-fulltoc
-sphinx_copybutton
+furo
+sphinx-design
+sphinx-copybutton
 myst-parser
-sphinxawesome-theme
