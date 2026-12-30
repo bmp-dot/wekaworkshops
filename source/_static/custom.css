@@ -344,3 +344,6 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
   .hero-art { opacity: 0.35; }
   article section:not(.landing) > ol > li { padding-left: 2.5rem; }
 }
+
+/* Hide the Read the Docs version menu; the site has only one version. */
+readthedocs-flyout { display: none !important; }
