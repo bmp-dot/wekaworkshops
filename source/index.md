@@ -61,19 +61,21 @@ Not in production.
 {.hero-tagline}
 Hands-on WEKA labs with real clusters, real clouds and real commands.
 
+:::::
+
+::::::{grid} 1 1 2 3
+:gutter: 4
+
+:::::{grid-item}
+
 ```{button-ref} snap_create_azure_cluster/create_azure_cluster
 :ref-type: doc
-:class: hero-button
+:class: lab-start
 
 Start the Snap2Obj lab
 ```
 
-:::::
-
-:::::{grid} 1 1 2 3
-:gutter: 4
-
-::::{grid-item-card}
+::::{card}
 :class-card: lab-card
 
 ```{raw} html
@@ -102,7 +104,18 @@ Snapshot a live file system on Azure, push it to object storage, and bring it ba
 
 ::::
 
-::::{grid-item-card}
+:::::
+
+:::::{grid-item}
+
+```{button-ref} grafana_overview/grafana_overview
+:ref-type: doc
+:class: lab-start
+
+Start the Grafana lab
+```
+
+::::{card}
 :class-card: lab-card
 
 ```{raw} html
@@ -124,7 +137,18 @@ Follow the metrics out of the cluster, then write your own queries against them.
 
 ::::
 
-::::{grid-item-card}
+:::::
+
+:::::{grid-item}
+
+```{button-ref} s3_create_cluster/create_s3_cluster
+:ref-type: doc
+:class: lab-start
+
+Start the S3 lab
+```
+
+::::{card}
 :class-card: lab-card
 
 ```{raw} html
@@ -150,3 +174,5 @@ Turn on the S3 service, share a bucket, and see how fast it goes.
 ::::
 
 :::::
+
+::::::
