@@ -1,5 +1,13 @@
 {% extends "!page.html" %}
 
+{# Start in light mode, whatever the system setting, until the visitor picks a theme #}
+{% block extrahead %}
+{{ super() }}
+<script>
+  try { localStorage.getItem("theme") || localStorage.setItem("theme", "light"); } catch (e) { /* storage blocked */ }
+</script>
+{% endblock %}
+
 {# Furo's own footer, minus the "Made with Furo" line #}
 {% block footer %}
 {%- set footer = super() -%}
