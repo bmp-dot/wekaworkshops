@@ -37,6 +37,9 @@ extensions = [
     'sphinx_design',
     'myst_parser']
 
+# ::: fences for nested blocks, and {.class} before a paragraph or list
+myst_enable_extensions = ['colon_fence', 'attrs_block']
+
 # The suffix(es) of source filenames.
 # You can specify multiple suffix as a list of string:
 #
