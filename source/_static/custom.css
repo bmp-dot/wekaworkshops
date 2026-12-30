@@ -220,10 +220,11 @@ article img.can-zoom:focus-visible { outline: 3px solid var(--color-brand-primar
 .flow li p { margin: 0 !important; }
 .flow li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -1.5rem; transform: translateY(-50%); color: var(--color-brand-primary); }
 
-.landing .sd-row { margin: 0; }
-.landing .sd-row > .sd-col { padding-left: 0; padding-right: 0; }
+.landing .sd-row { margin: 0 calc(var(--sd-gutter-x) * -0.5); }
 
-/* Landing page. The hero shows the headline, so the real h1 is for screen readers. */
+/* Landing page. The hero shows the headline, so the real h1 is for screen readers.
+   The hero stays short so both lab cards are visible without scrolling. */
+body:has(.landing) { --edge: clamp(1.5rem, 4vw, 5rem); }
 .landing > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 body:has(.landing) .toc-drawer { display: none; }
 body:has(.landing) .content { width: 100%; max-width: none; padding: 0; }
@@ -231,7 +232,7 @@ body:has(.landing) .article-container { position: relative; }
 body:has(.landing) .content-icon-container { display: none; }
 .article-container:has(.eyebrow) .content-icon-container > * { margin-top: 0; margin-bottom: 0; }
 .article-container:has(.eyebrow) .content-icon-container svg { color: #fff; }
-body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box; width: 100%; max-width: 70rem; margin-left: auto !important; margin-right: auto !important; padding: 0 2rem; }
+body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box; width: 100%; max-width: none; margin-left: 0 !important; margin-right: 0 !important; padding: 0 var(--edge); }
 
 .landing .hero.container {
   position: relative;
@@ -240,9 +241,9 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
-  min-height: 88vh;
-  margin: 0 0 3rem;
-  padding: 5rem clamp(1.5rem, 6vw, 7rem);
+  min-height: 40vh;
+  margin: 0 0 0.5rem;
+  padding: 2.25rem var(--edge);
   overflow: hidden;
   background: #160b2b;
   color: #e6dcf7;
@@ -252,16 +253,16 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
 .hero .hero-title {
   margin: 0;
   color: #fff;
-  font-size: clamp(2.6rem, 7.2vw, 8rem);
+  font-size: clamp(2.6rem, 5.2vw, 6.5rem);
   font-weight: 800;
   line-height: 0.95;
   letter-spacing: -0.04em;
 }
-.hero .hero-tagline { max-width: 28rem; margin: 2rem 0 2.5rem; font-size: 1.35rem; line-height: 1.5; }
+.hero .hero-tagline { margin: 1rem 0 1.5rem; font-size: 1.2rem; line-height: 1.5; }
 .hero p { margin: 0; }
 .landing .hero-button.sd-btn {
-  padding: 1rem 2rem;
-  font-size: 1.1rem;
+  padding: 0.75rem 1.5rem;
+  font-size: 1.05rem;
   border-radius: 10px;
   background: #fff;
   color: #3b0a7a !important;
@@ -275,9 +276,9 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
 .hero-art g:nth-child(3) path { fill: #c69bff; }
 
 .landing .lab-card { overflow: hidden; border-radius: 16px; background: var(--color-background-secondary); color: inherit; }
-.landing .lab-card .sd-card-body { padding: 0 2rem 2rem; }
-.lab-art { display: block; width: calc(100% + 4rem); margin: 0 -2rem 1.75rem; background: #160b2b; }
-.lab-art text { fill: #d9d2e8; font: 600 15px var(--font-stack); text-anchor: middle; }
+.landing .lab-card .sd-card-body { padding: 0 1.5rem 1.25rem; }
+.lab-art { display: block; width: calc(100% + 3rem); margin: 0 -1.5rem 1.25rem; background: #160b2b; }
+.lab-art text { fill: #d9d2e8; font: 600 20px var(--font-stack); text-anchor: middle; }
 .lab-art .node > * { fill: #2a1650; stroke: #9a3cff; stroke-width: 2; }
 .lab-art .node circle { fill: #7dffb0; stroke: none; }
 .lab-art .node .line { fill: none; }
@@ -289,8 +290,8 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
 .lab-art .gridline { stroke: #2f1c56; stroke-width: 1; }
 .lab-art .area { fill: #7a00e6; opacity: 0.3; }
 .lab-art .series { fill: none; stroke: #c69bff; stroke-width: 3; stroke-linejoin: round; }
-.landing .lab-title { margin: 0 0 0.5rem; font-size: 1.6rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
-.landing ol.lab-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.25rem 2rem; margin: 1.25rem 0 0; }
+.landing .lab-title { margin: 0 0 0.5rem; font-size: 1.3rem; font-weight: 750; line-height: 1.2; letter-spacing: -0.02em; }
+.landing ol.lab-steps { display: grid; grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr)); gap: 0 1.5rem; margin: 0.75rem 0 0; }
 .landing ol.lab-steps ::marker { color: var(--color-brand-primary); font-weight: 700; }
 .landing ol.lab-steps a { text-decoration: none; font-weight: 550; }
 .landing ol.lab-steps a:hover { text-decoration: underline; }
@@ -314,7 +315,7 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (max-width: 700px) {
-  .landing .hero.container { min-height: 78vh; }
+  .landing .hero.container { min-height: 0; }
   section:has(> .eyebrow) > h1 { padding: 3.5rem 1.25rem 0.75rem; font-size: 2.1rem; }
   .eyebrow { padding: 0 1.25rem 1.5rem; }
   .eyebrow::before { bottom: 2.3rem; font-size: 4rem; }
