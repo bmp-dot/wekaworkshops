@@ -114,6 +114,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const part = eyebrow.textContent.trim().split('·').pop().trim().split(' of ')[0]; // "Part 2"
   let checked = store.get(stepsKey, []);
   let total = 0;
+  const renderSteps = [];
 
   const panel = document.createElement('div');
   panel.className = 'part-finish';
@@ -143,7 +144,19 @@ document.addEventListener('DOMContentLoaded', function () {
         panel.append(link);
       }
     } else if (total) {
-      text.textContent = checked.length + ' of ' + total + ' steps done';
+      text.textContent = checked.length
+        ? checked.length + ' of ' + total + ' steps done'
+        : "Click a step's number to check it off";
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Mark all done';
+      button.addEventListener('click', function () {
+        checked = Array.from({ length: total }, (_, id) => id);
+        store.set(stepsKey, checked);
+        renderSteps.forEach((render) => render());
+        setDone(true, panel);
+      });
+      panel.append(button);
     } else {
       text.textContent = 'Finished reading?';
       const button = document.createElement('button');
@@ -178,6 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
         setDone(checked.length === total, button);
       });
       step.prepend(button);
+      renderSteps.push(render);
       render();
     });
   });

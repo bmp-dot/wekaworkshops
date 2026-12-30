@@ -141,6 +141,10 @@ article section:not(.landing) > ol:not(.checkable) > li::before,
 }
 .step-check { padding: 0; border: 0; cursor: pointer; }
 .step-check:hover { box-shadow: 0 0 0 4px rgb(122 0 230 / 25%); }
+@media (hover: hover) {
+  .step-check[aria-pressed="false"]:hover { font-size: 0; }
+  .step-check[aria-pressed="false"]:hover::after { content: "\2713"; font-size: 0.95rem; }
+}
 .step-check:focus-visible { outline: 3px solid var(--color-brand-primary); outline-offset: 3px; }
 .step-check[aria-pressed="true"] { background: #0b7a43; }
 li.done > :not(.step-check) { opacity: 0.5; }
