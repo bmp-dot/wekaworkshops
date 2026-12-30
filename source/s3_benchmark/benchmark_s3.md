@@ -10,7 +10,7 @@ You will use [elbencho](https://github.com/breuner/elbencho), an open source sto
 :class: tip
 
 - The bucket and access keys from Part 2
-- About 13 GB of free space in the **default** file system
+- About 14 GB of free space in the **default** file system, plus 3 GB per client for the optional test
 ```
 
 ## Set up elbencho
@@ -37,6 +37,35 @@ You will use [elbencho](https://github.com/breuner/elbencho), an open source sto
 
     ```bash
     export S3_ENDPOINTS="https://<backend-1>:9000,https://<backend-2>:9000"
+    ```
+
+## Test small objects
+
+This shows how quickly the cluster handles many tiny objects, where the work is mostly metadata. Compare the objects per second in each result.
+
+1.  Create 16,000 one-byte objects: 16 threads, each with 4 directories of 250 objects.
+
+    ```bash
+    elbencho --s3endpoints $S3_ENDPOINTS \
+      --write --threads 16 --dirs 4 --files 250 \
+      --size 1 --block 1 \
+      --s3objprefix small/ lab-bucket
+    ```
+
+2.  List them in parallel. Keep the thread, directory and file counts the same so elbencho looks for the same objects.
+
+    ```bash
+    elbencho --s3endpoints $S3_ENDPOINTS \
+      --s3listobjpar --threads 16 --dirs 4 --files 250 \
+      --s3objprefix small/ lab-bucket
+    ```
+
+3.  Delete them.
+
+    ```bash
+    elbencho --s3endpoints $S3_ENDPOINTS \
+      --delfiles --threads 16 --dirs 4 --files 250 \
+      --s3objprefix small/ lab-bucket
     ```
 
 ## Measure throughput
@@ -70,6 +99,41 @@ You will use [elbencho](https://github.com/breuner/elbencho), an open source sto
       --write --read --lat --threads 1 --dirs 1 --files 1000 \
       --size 4k --block 4k \
       --s3objprefix latency/ lab-bucket
+    ```
+
+## Optional: test from several clients
+
+One client often runs out of network or CPU before the cluster does. To find the cluster's limit, run elbencho on several clients at once.
+
+1.  Install elbencho on every client, then start its service on each one.
+
+    ```bash
+    elbencho --service
+    ```
+
+    ```{warning}
+    Only do this on a trusted lab network. Your S3 keys are passed to each service, and anyone who can reach a service can use it.
+    ```
+
+2.  On one client, list all the clients taking part.
+
+    ```bash
+    export CLIENTS="<client-1>,<client-2>"
+    ```
+
+3.  Run the write and read tests across all of them. Each client writes its own objects, about 2.5 GiB per client here.
+
+    ```bash
+    elbencho --hosts $CLIENTS --s3endpoints $S3_ENDPOINTS \
+      --write --read --threads 16 --dirs 1 --files 10 \
+      --size 16m --block 16m \
+      --s3objprefix multi/ lab-bucket
+    ```
+
+4.  Stop the services.
+
+    ```bash
+    elbencho --hosts $CLIENTS --quit
     ```
 
 ## Clean up

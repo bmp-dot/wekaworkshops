@@ -56,9 +56,16 @@ Run these on a client with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/
     export S3_ENDPOINT="https://<backend-address>:9000"
     ```
 
-3.  List the buckets. You should see **lab-bucket**.
+3.  Check that the client can reach it. Any HTTP code, even 403, means S3 is answering. `000` means there is no connection, so check the address and that port 9000 is open.
 
     ```bash
+    curl -sk -o /dev/null -w "%{http_code}\n" $S3_ENDPOINT
+    ```
+
+4.  List the buckets. You should see **lab-bucket**. The first line hides the certificate warning that would otherwise appear after every command.
+
+    ```bash
+    export PYTHONWARNINGS="ignore:Unverified HTTPS request"
     aws s3 ls --endpoint-url $S3_ENDPOINT --no-verify-ssl
     ```
 
@@ -66,7 +73,7 @@ Run these on a client with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/
     `--no-verify-ssl` is for lab clusters with a self-signed certificate. In production, install a trusted certificate and leave this option out.
     ```
 
-4.  Upload a file.
+5.  Upload a file.
 
     ```bash
     echo "hello from S3" > hello.txt
@@ -74,15 +81,49 @@ Run these on a client with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/
       --endpoint-url $S3_ENDPOINT --no-verify-ssl
     ```
 
-5.  Read it back.
+6.  Check that the object is in the bucket.
+
+    ```bash
+    aws s3 ls s3://lab-bucket/ \
+      --endpoint-url $S3_ENDPOINT --no-verify-ssl
+    ```
+
+7.  Read it back.
 
     ```bash
     aws s3 cp s3://lab-bucket/hello.txt - \
       --endpoint-url $S3_ENDPOINT --no-verify-ssl
     ```
 
-6.  If this client also has the **default** file system mounted at `/mnt/weka`, read the same object as a file. There is no copy: S3 and POSIX share the data.
+8.  If this client also has the **default** file system mounted at `/mnt/weka`, read the same object as a file. There is no copy: S3 and POSIX share the data.
 
     ```bash
     sudo cat /mnt/weka/lab-bucket/hello.txt
+    ```
+
+## Test a multipart upload
+
+S3 tools split large files into parts and upload them in parallel. Check that this works before you rely on it for real data.
+
+1.  Create a 64 MiB file and upload it. By default, the AWS CLI splits anything of 8 MB or more.
+
+    ```bash
+    dd if=/dev/urandom of=big.bin bs=1M count=64
+    aws s3 cp big.bin s3://lab-bucket/ \
+      --endpoint-url $S3_ENDPOINT --no-verify-ssl
+    ```
+
+2.  Look at the object's ETag. A number after a dash at the end, such as `-8`, is the number of parts.
+
+    ```bash
+    aws s3api head-object --bucket lab-bucket --key big.bin \
+      --query ETag --endpoint-url $S3_ENDPOINT --no-verify-ssl
+    ```
+
+3.  Download it and compare it with the original.
+
+    ```bash
+    aws s3 cp s3://lab-bucket/big.bin big-copy.bin \
+      --endpoint-url $S3_ENDPOINT --no-verify-ssl
+    cmp big.bin big-copy.bin && echo "Files match"
     ```
