@@ -27,36 +27,238 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 });
 
-// Click a step number to check it off. Progress is kept in this browser only.
-document.addEventListener('DOMContentLoaded', function () {
-  const key = 'lab-steps:' + location.pathname;
-  let done = [];
-  try { done = JSON.parse(localStorage.getItem(key)) || []; } catch (e) { /* storage blocked */ }
+// Lab progress. Kept in this browser only.
+const store = {
+  get(key, fallback) {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (e) { return fallback; }
+  },
+  set(key, value) {
+    try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage blocked */ }
+  },
+};
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const PURPLES = ['#7a00e6', '#9a3cff', '#c69bff', '#ffffff'];
 
-  let index = 0;
-  document.querySelectorAll('article section:not(.landing) > ol').forEach(function (list) {
+// One slanted packet, the same shape as the strokes of the W.
+function drawPacket(ctx, x, y, size) {
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + size, y + size);
+  ctx.lineTo(x + size, y + size * 1.7);
+  ctx.lineTo(x, y + size * 0.7);
+  ctx.fill();
+}
+
+function fitCanvas(canvas) {
+  const scale = Math.min(devicePixelRatio || 1, 2);
+  const { clientWidth: w, clientHeight: h } = canvas;
+  canvas.width = w * scale;
+  canvas.height = h * scale;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(scale, 0, 0, scale, 0, 0);
+  return { ctx, w, h };
+}
+
+function celebrate(origin) {
+  if (reducedMotion.matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'burst';
+  document.body.appendChild(canvas);
+  const { ctx, w, h } = fitCanvas(canvas);
+  const box = origin.getBoundingClientRect();
+  const pieces = Array.from({ length: 160 }, function () {
+    const angle = Math.random() * Math.PI * 2;
+    const speed = 200 + Math.random() * 900;
+    return {
+      x: box.left + box.width / 2, y: box.top + box.height / 2,
+      vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 350,
+      size: 6 + Math.random() * 14, color: PURPLES[Math.floor(Math.random() * 3)],
+    };
+  });
+  const start = performance.now();
+  let last = start;
+  requestAnimationFrame(function frame(now) {
+    const dt = Math.min((now - last) / 1000, 0.05);
+    const age = (now - start) / 2200;
+    last = now;
+    if (age >= 1) { canvas.remove(); return; }
+    ctx.clearRect(0, 0, w, h);
+    ctx.globalAlpha = Math.max(0, 1 - age * age);
+    pieces.forEach(function (p) {
+      p.vy += 1100 * dt;
+      p.vx *= 0.985;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      ctx.fillStyle = p.color;
+      drawPacket(ctx, p.x, p.y, p.size);
+    });
+    requestAnimationFrame(frame);
+  });
+}
+
+// Tick finished parts in the sidebar and on the landing page.
+function markFinishedPages() {
+  document.querySelectorAll('.sidebar-tree a, .lab-steps a').forEach(function (link) {
+    const url = new URL(link.href, location.href);
+    link.classList.toggle('page-done', store.get('lab-done:' + url.pathname, false) === true);
+  });
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  markFinishedPages();
+  const eyebrow = document.querySelector('.eyebrow');
+  if (!eyebrow) return;
+
+  const stepsKey = 'lab-steps:' + location.pathname;
+  const doneKey = 'lab-done:' + location.pathname;
+  const part = eyebrow.textContent.trim().split('·').pop().trim().split(' of ')[0]; // "Part 2"
+  let checked = store.get(stepsKey, []);
+  let total = 0;
+
+  const panel = document.createElement('div');
+  panel.className = 'part-finish';
+  panel.setAttribute('role', 'status');
+  document.querySelector('article > section').append(panel);
+
+  function setDone(done, celebrateFrom) {
+    store.set(doneKey, done);
+    markFinishedPages();
+    renderPanel(done);
+    if (done && celebrateFrom) celebrate(celebrateFrom);
+  }
+
+  function renderPanel(done) {
+    panel.classList.toggle('done', done);
+    const text = document.createElement('strong');
+    const next = document.querySelector('.related-pages .next-page');
+    const eyebrowParts = eyebrow.textContent.match(/(\d+) of (\d+)/);
+    const lastPart = eyebrowParts && eyebrowParts[1] === eyebrowParts[2];
+    panel.replaceChildren(text);
+    if (done) {
+      text.textContent = lastPart ? 'Lab complete. Nicely done.' : part + ' complete.';
+      if (next) {
+        const link = document.createElement('a');
+        link.href = next.href;
+        link.textContent = 'Next: ' + next.querySelector('.title').textContent.trim();
+        panel.append(link);
+      }
+    } else if (total) {
+      text.textContent = checked.length + ' of ' + total + ' steps done';
+    } else {
+      text.textContent = 'Finished reading?';
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = 'Mark ' + part + ' done';
+      button.addEventListener('click', () => setDone(true, panel));
+      panel.append(button);
+    }
+  }
+
+  // Click a step number to check it off.
+  document.querySelectorAll('article section > ol').forEach(function (list) {
     list.classList.add('checkable');
     Array.from(list.children).forEach(function (step, position) {
-      const id = index++;
+      const id = total++;
       const number = position + 1;
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'step-check';
+      button.title = 'Mark step done';
+      button.setAttribute('aria-label', 'Step ' + number + ' done');
       const render = function () {
-        const isDone = done.includes(id);
+        const isDone = checked.includes(id);
         step.classList.toggle('done', isDone);
         button.textContent = isDone ? '\u2713' : number;
         button.setAttribute('aria-pressed', isDone);
-        button.setAttribute('aria-label', 'Step ' + number + ' done');
       };
-      button.title = 'Mark step done';
       button.addEventListener('click', function () {
-        done = done.includes(id) ? done.filter((d) => d !== id) : done.concat(id);
-        try { localStorage.setItem(key, JSON.stringify(done)); } catch (e) { /* storage blocked */ }
+        checked = checked.includes(id) ? checked.filter((c) => c !== id) : checked.concat(id);
+        store.set(stepsKey, checked);
         render();
+        setDone(checked.length === total, button);
       });
       step.prepend(button);
       render();
     });
   });
+
+  checked = checked.filter((id) => id < total); // the page may have lost steps since
+  renderPanel(total ? checked.length === total : store.get(doneKey, false) === true);
+});
+
+// Landing page: packets stream down the diagonals and scatter around the pointer.
+document.addEventListener('DOMContentLoaded', function () {
+  const hero = document.querySelector('.hero');
+  if (!hero || reducedMotion.matches) return;
+  const canvas = document.createElement('canvas');
+  canvas.className = 'hero-stream';
+  canvas.setAttribute('aria-hidden', 'true');
+  hero.querySelector('.hero-art').after(canvas);
+
+  let ctx, w, h, packets;
+  const pointer = { x: -9999, y: -9999 };
+  const spawn = function (packet, anywhere) {
+    const depth = Math.random();
+    // Start on the top edge, extended left so diagonals also cover the lower left.
+    const startX = -h + Math.random() * (w + h);
+    const along = anywhere ? Math.random() * h : -30;
+    return Object.assign(packet, {
+      x: startX + along, y: along, dx: 0, dy: 0,
+      size: 3 + depth * 11, speed: 60 + depth * 260, alpha: 0.25 + depth * 0.65,
+      color: PURPLES[Math.floor(Math.random() * PURPLES.length)],
+    });
+  };
+  const resize = function () {
+    ({ ctx, w, h } = fitCanvas(canvas));
+    const count = Math.min(170, Math.round((w * h) / 7000));
+    packets = Array.from({ length: count }, () => spawn({}, true));
+  };
+  resize();
+  new ResizeObserver(resize).observe(hero);
+  hero.addEventListener('pointermove', function (event) {
+    const box = canvas.getBoundingClientRect();
+    pointer.x = event.clientX - box.left;
+    pointer.y = event.clientY - box.top;
+  });
+  hero.addEventListener('pointerleave', () => { pointer.x = pointer.y = -9999; });
+
+  let running = false;
+  let last = 0;
+  const frame = function (now) {
+    if (!running) return;
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    ctx.clearRect(0, 0, w, h);
+    packets.forEach(function (p) {
+      const gapX = p.x + p.dx - pointer.x;
+      const gapY = p.y + p.dy - pointer.y;
+      const distance = Math.hypot(gapX, gapY) || 1;
+      if (distance < 170) {
+        const push = (170 - distance) * 7 * dt;
+        p.dx += (gapX / distance) * push;
+        p.dy += (gapY / distance) * push;
+      }
+      p.dx -= p.dx * 1.8 * dt;
+      p.dy -= p.dy * 1.8 * dt;
+      p.x += p.speed * dt;
+      p.y += p.speed * dt;
+      if (p.y > h + 30 || p.x > w + 30) spawn(p, false);
+      const x = p.x + p.dx;
+      const y = p.y + p.dy;
+      // Keep the left side, where the headline sits, quiet.
+      ctx.globalAlpha = p.alpha * Math.min(1, Math.max(0.12, (x / w - 0.35) * 2.2));
+      ctx.fillStyle = p.color;
+      drawPacket(ctx, x, y, p.size);
+    });
+    requestAnimationFrame(frame);
+  };
+  new IntersectionObserver(function ([entry]) {
+    if (entry.isIntersecting && !running) {
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(frame);
+    } else if (!entry.isIntersecting) {
+      running = false;
+    }
+  }).observe(hero);
 });

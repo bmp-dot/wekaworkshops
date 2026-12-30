@@ -9,6 +9,23 @@ body {
 }
 
 /* Sidebar */
+/* Furo centers the whole layout, which leaves a gap left of the menu on wide
+   screens. Pin the menu to the edge and center the content instead. Below 63em
+   Furo turns the sidebar into a slide-out drawer, so leave that alone. */
+@media (min-width: 63.01em) {
+  .sidebar-drawer { width: 16em; min-width: 16em; }
+  .sidebar-container { width: 100%; }
+  .main { justify-content: center; min-width: 0; }
+  .content { max-width: 100%; box-sizing: border-box; }
+}
+@media (min-width: 63.01em) and (max-width: 67em) {
+  .sidebar-drawer { width: 15em; min-width: 15em; }
+}
+.sidebar-tree a.page-done::after, .lab-steps a.page-done::after { content: " \2713"; color: #7dffb0; font-weight: 700; }
+body:not([data-theme="dark"]) .lab-steps a.page-done::after { color: #0b7a43; }
+@media (prefers-color-scheme: dark) {
+  body[data-theme="auto"] .lab-steps a.page-done::after { color: #7dffb0; }
+}
 .sidebar-logo { max-width: 170px; margin: 0; }
 .sidebar-tree .current-page > .reference { color: #fff; font-weight: 600; }
 .sidebar-tree .reference:hover { color: #fff; }
@@ -23,15 +40,46 @@ article h2 {
   font-weight: 650;
   letter-spacing: -0.01em;
 }
-.eyebrow p { margin: 0 0 0.6rem; color: var(--color-brand-primary); font-size: 0.9rem; font-weight: 600; }
+.eyebrow p { margin: 0 0 1.5rem; color: #c69bff; font-size: 0.9rem; font-weight: 600; }
+
+/* Lab page banner: the h1 is the top half, the "Part x of y" block the bottom */
+section:has(> .eyebrow) > h1 {
+  margin: 0;
+  padding: 3.5rem 11rem 0.75rem 2rem;
+  border-radius: 16px 16px 0 0;
+  background: #160b2b;
+  color: #fff;
+  font-size: 2.75rem;
+  line-height: 1.05;
+}
+.eyebrow {
+  position: relative;
+  margin-bottom: 2rem;
+  padding: 0 2rem 2rem;
+  border-radius: 0 0 16px 16px;
+  background: #160b2b;
+}
+.eyebrow::before {
+  counter-reset: part var(--part);
+  content: counter(part, decimal-leading-zero);
+  position: absolute;
+  right: 1.75rem;
+  bottom: 2.6rem;
+  color: #9a3cff;
+  font-size: 7.5rem;
+  font-weight: 800;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+.article-container:has(.eyebrow) { position: relative; padding-top: 1.5rem; }
+.article-container:has(.eyebrow) .content-icon-container { position: absolute; top: 1.75rem; right: 1.25rem; z-index: 2; color: #fff; }
 
 /* Lab progress: one segment per part, filled up to the current one */
-.eyebrow { margin-bottom: 2rem; }
 .eyebrow::after {
   content: "";
   display: block;
   height: 6px;
-  background: linear-gradient(90deg, #7a00e6 calc(100% * var(--part) / var(--of)), var(--color-background-border) 0);
+  background: linear-gradient(90deg, #7a00e6 calc(100% * var(--part) / var(--of)), #3a2566 0);
   --seg: calc((100% + 6px) / var(--of));
   -webkit-mask: repeating-linear-gradient(90deg, #000 0 calc(var(--seg) - 6px), transparent 0 var(--seg));
   mask: repeating-linear-gradient(90deg, #000 0 calc(var(--seg) - 6px), transparent 0 var(--seg));
@@ -101,6 +149,36 @@ article img.can-zoom:focus-visible { outline: 3px solid var(--color-brand-primar
 .zoom-dialog::backdrop { background: rgb(12 6 24 / 85%); }
 .zoom-dialog img { display: block; max-width: 96vw; max-height: 96vh; }
 
+/* End-of-part panel, added by lab.js */
+.part-finish {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin: 3rem 0 1rem;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  background: #160b2b;
+  color: #d9d2e8;
+}
+.part-finish.done { background: linear-gradient(100deg, #3b0a7a, #7a00e6); color: #fff; }
+.part-finish strong { font-size: 1.3rem; }
+.part-finish button, .part-finish a, .part-finish a:visited {
+  padding: 0.65rem 1.25rem;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #3b0a7a;
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.part-finish button:hover, .part-finish a:hover { background: #e2ccff; color: #3b0a7a; }
+.part-finish :focus-visible { outline: 3px solid #7dffb0; outline-offset: 3px; }
+.burst { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; pointer-events: none; }
+
 /* Data flow diagram: an ordered list drawn as connected boxes */
 .flow ol { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin: 1.5rem 0; padding: 0; list-style: none; }
 .flow ol > li {
@@ -115,38 +193,48 @@ article img.can-zoom:focus-visible { outline: 3px solid var(--color-brand-primar
 .flow li p { margin: 0 !important; }
 .flow li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -1.5rem; transform: translateY(-50%); color: var(--color-brand-primary); }
 
-.landing .sd-container-fluid { padding: 0; }
 .landing .sd-row { margin: 0; }
 .landing .sd-row > .sd-col { padding-left: 0; padding-right: 0; }
 
 /* Landing page. The hero shows the headline, so the real h1 is for screen readers. */
 .landing > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 body:has(.landing) .toc-drawer { display: none; }
-body:has(.landing) .content { width: 66rem; max-width: 100%; }
+body:has(.landing) .content { width: 100%; max-width: none; padding: 0; }
+body:has(.landing) .article-container { position: relative; }
+body:has(.landing) .content-icon-container { position: absolute; top: 1.5rem; right: 2rem; z-index: 2; margin: 0; padding: 0.4rem 0.75rem; border-radius: 10px; background: #160b2b; color: #fff; }
+body:has(.landing) .content-icon-container > *, .article-container:has(.eyebrow) .content-icon-container > * { margin-top: 0; margin-bottom: 0; }
+body:has(.landing) .content-icon-container svg, .article-container:has(.eyebrow) .content-icon-container svg { color: #fff; }
+body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box; width: 100%; max-width: 70rem; margin-left: auto !important; margin-right: auto !important; padding: 0 2rem; }
 
 .landing .hero.container {
   position: relative;
-  clear: both;
-  margin: 0 0 2.5rem;
-  padding: 5rem 3.5rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  min-height: 88vh;
+  margin: 0 0 3rem;
+  padding: 5rem clamp(1.5rem, 6vw, 7rem);
   overflow: hidden;
-  border-radius: 20px;
   background: #160b2b;
   color: #e6dcf7;
 }
-.hero > :not(.hero-art) { position: relative; }
+.hero > :not(.hero-art, .hero-stream) { position: relative; }
+.hero-stream { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero .hero-title {
   margin: 0;
   color: #fff;
-  font-size: clamp(2.6rem, 6vw, 4.75rem);
+  font-size: clamp(2.6rem, 7.2vw, 8rem);
   font-weight: 800;
-  line-height: 1;
-  letter-spacing: -0.035em;
+  line-height: 0.95;
+  letter-spacing: -0.04em;
 }
-.hero .hero-tagline { max-width: 24rem; margin: 1.5rem 0 2rem; font-size: 1.2rem; line-height: 1.5; }
+.hero .hero-tagline { max-width: 28rem; margin: 2rem 0 2.5rem; font-size: 1.35rem; line-height: 1.5; }
 .hero p { margin: 0; }
 .landing .hero-button.sd-btn {
-  padding: 0.75rem 1.5rem;
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
   border-radius: 10px;
   background: #fff;
   color: #3b0a7a !important;
@@ -181,6 +269,10 @@ body:has(.landing) .content { width: 66rem; max-width: 100%; }
 .landing ol.lab-steps a:hover { text-decoration: underline; }
 
 @media (prefers-reduced-motion: no-preference) {
+  .hero-title, .hero-tagline, .hero-button { animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  .hero-tagline { animation-delay: 0.15s; }
+  .hero-button { animation-delay: 0.3s; }
+  .part-finish.done { animation: rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
   .hero-art g { animation: slide-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
   .hero-art g:nth-child(2) { animation-delay: 0.1s; }
   .hero-art g:nth-child(3) { animation-delay: 0.2s; }
@@ -189,12 +281,16 @@ body:has(.landing) .content { width: 66rem; max-width: 100%; }
   .lab-art .packets rect:nth-child(3) { animation-delay: -3s; }
   .lab-art .series { stroke-dasharray: 1; animation: draw 2s ease-out; }
 }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes slide-in { from { transform: translate(-300px, -300px); opacity: 0; } }
 @keyframes travel { from { transform: translateX(250px); } to { transform: translateX(650px); } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 
 @media (max-width: 700px) {
-  .landing .hero.container { padding: 3rem 1.5rem; }
+  .landing .hero.container { min-height: 78vh; }
+  section:has(> .eyebrow) > h1 { padding: 3.5rem 1.25rem 0.75rem; font-size: 2.1rem; }
+  .eyebrow { padding: 0 1.25rem 1.5rem; }
+  .eyebrow::before { bottom: 2.3rem; font-size: 4rem; }
   .hero-art { opacity: 0.35; }
   .lab-art text { font-size: 26px; }
   article section:not(.landing) > ol > li { padding-left: 2.5rem; }
