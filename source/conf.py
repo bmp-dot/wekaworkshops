@@ -104,7 +104,6 @@ html_js_files = ['lab.js']
 html_css_files = ['custom.css']
 
 html_baseurl = 'https://wekaworkshops.dev'
-html_extra_path = ["_headers"]
 
 html_show_sphinx = False
 
