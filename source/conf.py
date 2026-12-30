@@ -92,6 +92,7 @@ html_sidebars = {
         "sidebar/search.html",
         "sidebar/theme-switch.html",
         "sidebar/scroll-start.html",
+        "sidebar/nav-heading.html",
         "sidebar/navigation.html",
         "sidebar/scroll-end.html",
     ]

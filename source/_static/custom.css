@@ -149,6 +149,15 @@ article section:not(.landing) > ol:not(.checkable) > li::before,
 .step-check[aria-pressed="true"] { background: #0b7a43; }
 li.done > :not(.step-check) { opacity: 0.5; }
 
+/* Sidebar: heading above the list of labs */
+.nav-heading {
+  margin: 1.25rem var(--sidebar-item-spacing-horizontal) 0;
+  color: #fff;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
 /* Code: dark in both modes, like the terminal it gets pasted into */
 div.highlight { border-radius: 8px; }
 div.highlight pre { border-radius: 8px; background: #1b1030; }
