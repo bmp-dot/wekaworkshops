@@ -1,0 +1,11 @@
+{% extends "!page.html" %}
+
+{# Furo's own footer, minus the "Made with Furo" line #}
+{% block footer %}
+{%- set footer = super() -%}
+{%- if "Made with" in footer and "Furo</a>" in footer -%}
+{{ footer.split("Made with", 1)[0] }}{{ footer.split("Furo</a>", 1)[1] }}
+{%- else -%}
+{{ footer }}
+{%- endif -%}
+{% endblock %}

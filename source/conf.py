@@ -17,7 +17,7 @@
 # -- Project information -----------------------------------------------------
 
 project = 'WEKA HOLs'
-copyright = '2025, WEKA'
+copyright = '2027, WEKA'
 author = 'WEKA Enablement'
 
 # The full version, including alpha/beta/rc tags
