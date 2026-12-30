@@ -27,6 +27,16 @@ grafana_overview/grafana_overview
 grafana_lab/grafana_lab
 ```
 
+```{toctree}
+:maxdepth: 2
+:caption: S3 Lab
+:hidden:
+
+s3_create_cluster/create_s3_cluster
+s3_create_bucket/create_bucket
+s3_benchmark/benchmark_s3
+```
+
 (welcome)=
 
 ```{rst-class} landing
@@ -60,7 +70,7 @@ Start the Snap2Obj lab
 
 :::::
 
-:::::{grid} 1 1 2 2
+:::::{grid} 1 1 2 3
 :gutter: 4
 
 ::::{grid-item-card}
@@ -111,6 +121,31 @@ Follow the metrics out of the cluster, then write your own queries against them.
 {.lab-steps}
 1. {doc}`grafana_overview/grafana_overview`
 2. {doc}`grafana_lab/grafana_lab`
+
+::::
+
+::::{grid-item-card}
+:class-card: lab-card
+
+```{raw} html
+<svg class="lab-art" viewBox="0 0 900 190" role="img" aria-label="An S3 client sends objects over HTTPS to a bucket on WEKA">
+  <path class="wire" d="M250 85H650"/>
+  <g class="packets"><rect x="-8" y="77" width="16" height="16" rx="3"/><rect x="-8" y="77" width="16" height="16" rx="3"/><rect x="-8" y="77" width="16" height="16" rx="3"/></g>
+  <g class="node"><rect x="90" y="35" width="160" height="100" rx="8"/><path class="line" d="M90 59H250M112 80l14 12-14 12M136 106h30"/><circle cx="106" cy="47" r="4"/></g>
+  <g class="node"><path d="M650 50l18 74c4 10 28 16 62 16s58-6 62-16l18-74"/><ellipse cx="730" cy="50" rx="80" ry="17"/></g>
+  <text x="170" y="172">S3 client</text><text x="730" y="172">WEKA bucket</text>
+</svg>
+```
+
+{.lab-title}
+S3: serve objects from your file system
+
+Turn on the S3 service, share a bucket, and see how fast it goes.
+
+{.lab-steps}
+1. {doc}`s3_create_cluster/create_s3_cluster`
+2. {doc}`s3_create_bucket/create_bucket`
+3. {doc}`s3_benchmark/benchmark_s3`
 
 ::::
 

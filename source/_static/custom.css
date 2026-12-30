@@ -113,7 +113,7 @@ section:has(> .eyebrow) > h1 {
 }
 .part-1 { --part: 1; } .part-2 { --part: 2; } .part-3 { --part: 3; }
 .part-4 { --part: 4; } .part-5 { --part: 5; } .part-6 { --part: 6; }
-.of-2 { --of: 2; } .of-6 { --of: 6; }
+.of-2 { --of: 2; } .of-3 { --of: 3; } .of-6 { --of: 6; }
 
 /* Numbered lab steps. lab.js swaps the number for a button you can check off. */
 article section:not(.landing) > ol { padding-left: 0; list-style: none; counter-reset: step; }
@@ -220,10 +220,12 @@ article img.can-zoom:focus-visible { outline: 3px solid var(--color-brand-primar
 .flow li p { margin: 0 !important; }
 .flow li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -1.5rem; transform: translateY(-50%); color: var(--color-brand-primary); }
 
-.landing .sd-row { margin: 0 calc(var(--sd-gutter-x) * -0.5); }
+/* As many lab cards per row as fit; new labs wrap onto the next row */
+.landing .sd-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem; margin: 0; }
+.landing .sd-row > .sd-col { width: auto; max-width: none; margin: 0; padding: 0; }
 
 /* Landing page. The hero shows the headline, so the real h1 is for screen readers.
-   The hero stays short so both lab cards are visible without scrolling. */
+   The hero stays short so the lab cards are visible without scrolling. */
 body:has(.landing) { --edge: clamp(1.5rem, 4vw, 5rem); }
 .landing > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 body:has(.landing) .toc-drawer { display: none; }
@@ -278,7 +280,7 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
 .landing .lab-card { overflow: hidden; border-radius: 16px; background: var(--color-background-secondary); color: inherit; }
 .landing .lab-card .sd-card-body { padding: 0 1.5rem 1.25rem; }
 .lab-art { display: block; width: calc(100% + 3rem); margin: 0 -1.5rem 1.25rem; background: #160b2b; }
-.lab-art text { fill: #d9d2e8; font: 600 20px var(--font-stack); text-anchor: middle; }
+.lab-art text { fill: #d9d2e8; font: 600 28px var(--font-stack); text-anchor: middle; }
 .lab-art .node > * { fill: #2a1650; stroke: #9a3cff; stroke-width: 2; }
 .lab-art .node circle { fill: #7dffb0; stroke: none; }
 .lab-art .node .line { fill: none; }
@@ -320,6 +322,5 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
   .eyebrow { padding: 0 1.25rem 1.5rem; }
   .eyebrow::before { bottom: 2.3rem; font-size: 4rem; }
   .hero-art { opacity: 0.35; }
-  .lab-art text { font-size: 26px; }
   article section:not(.landing) > ol > li { padding-left: 2.5rem; }
 }
