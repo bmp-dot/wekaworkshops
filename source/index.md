@@ -38,6 +38,16 @@ s3_create_bucket/create_bucket
 s3_benchmark/benchmark_s3
 ```
 
+```{toctree}
+:maxdepth: 2
+:caption: NFS Lab
+:hidden:
+
+nfs_create_cluster/create_nfs_cluster
+nfs_mount/mount_nfs
+nfs_test/test_nfs
+```
+
 (welcome)=
 
 ```{rst-class} landing
@@ -64,7 +74,7 @@ Hands-on WEKA labs with real clusters, real clouds and real commands.
 
 :::::
 
-::::::{grid} 1 1 2 3
+::::::{grid} 1 1 2 2
 :gutter: 4
 
 :::::{grid-item}
@@ -172,6 +182,42 @@ Turn on the S3 service, share a bucket, and see how fast it goes.
 1. {doc}`s3_create_cluster/create_s3_cluster`
 2. {doc}`s3_create_bucket/create_bucket`
 3. {doc}`s3_benchmark/benchmark_s3`
+
+::::
+
+:::::
+
+:::::{grid-item}
+
+```{button-ref} nfs_create_cluster/create_nfs_cluster
+:ref-type: doc
+:class: lab-start
+
+Start the NFS lab
+```
+
+::::{card}
+:class-card: lab-card
+
+```{raw} html
+<svg class="lab-art" viewBox="0 0 900 190" role="img" aria-label="An NFS client reaches a group of WEKA servers through a floating IP">
+  <path class="wire" d="M250 85H650"/>
+  <g class="packets"><rect x="-8" y="77" width="16" height="16" rx="3"/><rect x="-8" y="77" width="16" height="16" rx="3"/><rect x="-8" y="77" width="16" height="16" rx="3"/></g>
+  <g class="node"><path d="M90 50h55l14 16h91v69H90z"/><path class="line" d="M90 82H250"/></g>
+  <g class="node"><rect x="650" y="35" width="160" height="28" rx="6"/><rect x="650" y="71" width="160" height="28" rx="6"/><rect x="650" y="107" width="160" height="28" rx="6"/><circle cx="668" cy="49" r="4"/><circle cx="668" cy="85" r="4"/><circle cx="668" cy="121" r="4"/></g>
+  <text x="170" y="172">NFS client</text><text x="730" y="172">WEKA servers</text>
+</svg>
+```
+
+{.lab-title}
+NFS: mount WEKA without a client
+
+Turn on the NFS service, mount it from plain Linux, then fail a server and keep writing.
+
+{.lab-steps}
+1. {doc}`nfs_create_cluster/create_nfs_cluster`
+2. {doc}`nfs_mount/mount_nfs`
+3. {doc}`nfs_test/test_nfs`
 
 ::::
 
