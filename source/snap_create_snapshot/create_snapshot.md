@@ -9,7 +9,7 @@ You will SSH to the clients, create a sample data set, and snapshot it. That dat
 ## Mount the Azure client
 
 ```{note}
-Only needed if the Terraform script did not mount the file system for you. Replace the interface and IP addresses with your own.
+Only needed if the Terraform script did not mount the file system for you. Replace each value in `<angle brackets>` with your own.
 ```
 
 ```bash
