@@ -16,6 +16,7 @@ snap_create_snapshot/create_snapshot
 snap_create_aws_cluster/create_aws_cluster
 snap_connect_aws_obj/connect_aws_obj
 snap_restore_snapshot/restore_snapshot
+Tier Data (Optional) <snap_tier_data/tier_data>
 ```
 
 ```{toctree}
@@ -101,6 +102,7 @@ Snapshot a live file system on Azure, push it to object storage, and bring it ba
 4. {doc}`snap_create_aws_cluster/create_aws_cluster`
 5. {doc}`snap_connect_aws_obj/connect_aws_obj`
 6. {doc}`snap_restore_snapshot/restore_snapshot`
+7. {doc}`Tier Data (Optional) <snap_tier_data/tier_data>`
 
 ::::
 

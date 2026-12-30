@@ -113,7 +113,8 @@ section:has(> .eyebrow) > h1 {
 }
 .part-1 { --part: 1; } .part-2 { --part: 2; } .part-3 { --part: 3; }
 .part-4 { --part: 4; } .part-5 { --part: 5; } .part-6 { --part: 6; }
-.of-2 { --of: 2; } .of-3 { --of: 3; } .of-6 { --of: 6; }
+.part-extra { --part: 1; } .part-extra::before { content: "+"; }
+.of-1 { --of: 1; } .of-2 { --of: 2; } .of-3 { --of: 3; } .of-6 { --of: 6; }
 
 /* Numbered lab steps. lab.js swaps the number for a button you can check off. */
 article section:not(.landing) > ol { padding-left: 0; list-style: none; counter-reset: step; }
