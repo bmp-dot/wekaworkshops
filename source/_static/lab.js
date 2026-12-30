@@ -262,3 +262,24 @@ document.addEventListener('DOMContentLoaded', function () {
     }
   }).observe(hero);
 });
+
+// Light/Dark switch. Uses Furo's own setting, so its mobile header icon stays in
+// sync. Until the reader picks one, the site follows their system setting.
+document.addEventListener('DOMContentLoaded', function () {
+  const buttons = document.querySelectorAll('[data-set-theme]');
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+  const render = function () {
+    const theme = document.body.dataset.theme;
+    const current = theme === 'light' || theme === 'dark' ? theme : (systemDark.matches ? 'dark' : 'light');
+    buttons.forEach((b) => b.setAttribute('aria-pressed', b.dataset.setTheme === current));
+  };
+  buttons.forEach(function (button) {
+    button.addEventListener('click', function () {
+      document.body.dataset.theme = button.dataset.setTheme;
+      try { localStorage.setItem('theme', button.dataset.setTheme); } catch (e) { /* storage blocked */ }
+    });
+  });
+  new MutationObserver(render).observe(document.body, { attributes: true, attributeFilter: ['data-theme'] });
+  systemDark.addEventListener('change', render);
+  render();
+});

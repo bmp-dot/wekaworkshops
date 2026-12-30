@@ -22,13 +22,40 @@ body {
   .sidebar-drawer { width: 15em; min-width: 15em; }
 }
 .sidebar-tree a.page-done::after, .lab-steps a.page-done::after { content: " \2713"; color: #7dffb0; font-weight: 700; }
+.sidebar-tree a.page-done::after { color: var(--color-sidebar-done); }
 body:not([data-theme="dark"]) .lab-steps a.page-done::after { color: #0b7a43; }
 @media (prefers-color-scheme: dark) {
   body[data-theme="auto"] .lab-steps a.page-done::after { color: #7dffb0; }
 }
 .sidebar-logo { max-width: 170px; margin: 0; }
-.sidebar-tree .current-page > .reference { color: #fff; font-weight: 600; }
-.sidebar-tree .reference:hover { color: #fff; }
+.sidebar-tree .current-page > .reference { color: var(--color-sidebar-link-active); font-weight: 600; }
+.sidebar-tree .reference:hover { color: var(--color-sidebar-link-active); }
+
+/* Light/Dark switch. It replaces Furo's small icon next to the page title. */
+.content-icon-container .theme-toggle-container { display: none !important; }
+.theme-switch {
+  display: flex;
+  gap: 4px;
+  margin: 1rem 1rem 0;
+  padding: 4px;
+  border-radius: 10px;
+  background: var(--color-switch-background);
+}
+.theme-switch button {
+  flex: 1;
+  padding: 0.4rem 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--color-sidebar-link-text);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.theme-switch button:hover { background: var(--color-sidebar-item-background--current); }
+.theme-switch button[aria-pressed="true"] { background: #7a00e6; color: #fff; }
+.theme-switch button:focus-visible { outline: 2px solid var(--color-sidebar-done); outline-offset: 2px; }
 
 /* Headings */
 article h1 { margin-bottom: 0.5rem; font-weight: 700; letter-spacing: -0.02em; }
@@ -201,9 +228,9 @@ article img.can-zoom:focus-visible { outline: 3px solid var(--color-brand-primar
 body:has(.landing) .toc-drawer { display: none; }
 body:has(.landing) .content { width: 100%; max-width: none; padding: 0; }
 body:has(.landing) .article-container { position: relative; }
-body:has(.landing) .content-icon-container { position: absolute; top: 1.5rem; right: 2rem; z-index: 2; margin: 0; padding: 0.4rem 0.75rem; border-radius: 10px; background: #160b2b; color: #fff; }
-body:has(.landing) .content-icon-container > *, .article-container:has(.eyebrow) .content-icon-container > * { margin-top: 0; margin-bottom: 0; }
-body:has(.landing) .content-icon-container svg, .article-container:has(.eyebrow) .content-icon-container svg { color: #fff; }
+body:has(.landing) .content-icon-container { display: none; }
+.article-container:has(.eyebrow) .content-icon-container > * { margin-top: 0; margin-bottom: 0; }
+.article-container:has(.eyebrow) .content-icon-container svg { color: #fff; }
 body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box; width: 100%; max-width: 70rem; margin-left: auto !important; margin-right: auto !important; padding: 0 2rem; }
 
 .landing .hero.container {
