@@ -98,7 +98,7 @@ html_sidebars = {
 }
 
 html_title = "WEKA Workshops"
-html_favicon = "_static/favicon.ico"
+html_favicon = "_static/weka-favicon.ico"
 
 html_js_files = ['lab.js']
 html_css_files = ['custom.css']
