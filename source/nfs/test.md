@@ -10,7 +10,7 @@ You will measure NFS throughput with [elbencho](https://github.com/breuner/elben
 :class: tip
 
 - The NFS mount from Part 2
-- About 14 GB of free space in the **default** file system
+- About 14 GB of free space in the file system you mounted
 ```
 
 ## Measure throughput
@@ -29,7 +29,7 @@ Run these on the NFS client.
 2.  Write large files. This uses 16 threads with 50 files of 16 MiB each, about 12.5 GiB in total. `--direct` skips the client's memory cache, so you measure WEKA and the network.
 
     ```bash
-    mkdir /mnt/nfs/nfs-lab/bench
+    mkdir -p /mnt/nfs/nfs-lab/bench
     elbencho --mkdirs --write --direct --threads 16 --dirs 1 --files 50 \
       --size 16m --block 1m /mnt/nfs/nfs-lab/bench
     ```
@@ -102,15 +102,25 @@ This stops a frontend container. Anything else using that container, such as S3 
     sudo umount /mnt/nfs
     ```
 
-2.  On a backend, remove the client's access.
+2.  On a backend, set the same values as in Part 2.
+
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
+    FS_NAME="default"      # file system to use
+    CLIENT_IP="192.0.2.50"  # address of your NFS client
+    ```
+
+3.  Remove the client's access.
 
     ```bash
-    weka nfs permission remove default lab-clients
-    weka nfs rules remove ip lab-clients <client-ip>/32
+    weka nfs permission remove $FS_NAME lab-clients
+    weka nfs rules remove ip lab-clients $CLIENT_IP/32
     weka nfs client-group remove lab-clients
     ```
 
-3.  Remove the interface group. This stops NFS for every client that uses it.
+4.  Remove the interface group. This stops NFS for every client that uses it.
 
     ```bash
     weka nfs interface-group remove nfs-lab

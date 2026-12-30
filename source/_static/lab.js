@@ -125,11 +125,42 @@ function makeLabsCollapsible() {
   });
 }
 
+// WEKA version picker, on lab pages that have WEKA commands or version-specific steps.
+const WEKA_VERSIONS = ['5.0', '5.1', '6.0'];
+function addVersionPicker(eyebrow) {
+  const differs = document.querySelector('.ver');
+  const hasCommands = Array.from(document.querySelectorAll('article pre')).some((pre) => /\bweka /.test(pre.textContent));
+  if (!differs && !hasCommands) return;
+  const saved = document.documentElement.dataset.weka;
+  const current = WEKA_VERSIONS.includes(saved) ? saved : '5.1';
+  document.documentElement.dataset.weka = current;
+
+  const picker = document.createElement('div');
+  picker.className = 'version-picker';
+  const label = document.createElement('label');
+  label.htmlFor = 'weka-version';
+  label.textContent = 'WEKA version';
+  const select = document.createElement('select');
+  select.id = 'weka-version';
+  WEKA_VERSIONS.forEach((v) => select.add(new Option(v, v, false, v === current)));
+  select.addEventListener('change', function () {
+    document.documentElement.dataset.weka = select.value;
+    store.set('weka-version', select.value);
+  });
+  const note = document.createElement('span');
+  note.textContent = differs
+    ? 'The steps below change to match.'
+    : 'This page is the same in every version.';
+  picker.append(label, select, note);
+  eyebrow.after(picker);
+}
+
 document.addEventListener('DOMContentLoaded', function () {
   makeLabsCollapsible();
   markFinishedPages();
   const eyebrow = document.querySelector('.eyebrow');
   if (!eyebrow) return;
+  addVersionPicker(eyebrow);
 
   const stepsKey = 'lab-steps:' + location.pathname;
   const doneKey = 'lab-done:' + location.pathname;

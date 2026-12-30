@@ -14,6 +14,8 @@
 # import sys
 # sys.path.insert(0, os.path.abspath('.'))
 
+from pathlib import Path
+
 # -- Project information -----------------------------------------------------
 
 project = 'WEKA HOLs'
@@ -170,3 +172,40 @@ html_theme_options = {
         "color-background-secondary": "#1a1328",
     },
 }
+
+# -- Redirects ---------------------------------------------------------------
+
+# Old page -> new page, so links from before the labs had their own folders work.
+redirects = {
+    'snap_create_azure_cluster/create_azure_cluster': 'snap2obj/azure_cluster',
+    'snap_connect_azure_obj/connect_azure_obj': 'snap2obj/connect_azure',
+    'snap_create_snapshot/create_snapshot': 'snap2obj/create_snapshot',
+    'snap_create_aws_cluster/create_aws_cluster': 'snap2obj/aws_cluster',
+    'snap_connect_aws_obj/connect_aws_obj': 'snap2obj/connect_aws',
+    'snap_restore_snapshot/restore_snapshot': 'snap2obj/restore_snapshot',
+    'snap_tier_data/tier_data': 'snap2obj/tier_data',
+    's3_create_cluster/create_s3_cluster': 's3/create_cluster',
+    's3_create_bucket/create_bucket': 's3/create_bucket',
+    's3_benchmark/benchmark_s3': 's3/benchmark',
+    'nfs_create_cluster/create_nfs_cluster': 'nfs/create_cluster',
+    'nfs_mount/mount_nfs': 'nfs/mount',
+    'nfs_test/test_nfs': 'nfs/test',
+    'grafana_overview/grafana_overview': 'monitoring/gui',
+    'grafana_lab/grafana_lab': 'monitoring/gui',
+}
+
+
+def write_redirects(app, exception):
+    if exception or app.builder.name != 'html':
+        return
+    for old, new in redirects.items():
+        page = Path(app.outdir, old + '.html')
+        page.parent.mkdir(parents=True, exist_ok=True)
+        page.write_text(
+            '<!DOCTYPE html><meta charset="utf-8"><title>Page moved</title>'
+            f'<meta http-equiv="refresh" content="0; url=../{new}.html">'
+            f'<a href="../{new}.html">This page has moved</a>\n')
+
+
+def setup(app):
+    app.connect('build-finished', write_redirects)

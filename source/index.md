@@ -10,22 +10,23 @@ hide-toc: true
 :caption: Snap2Obj Lab
 :hidden:
 
-snap_create_azure_cluster/create_azure_cluster
-snap_connect_azure_obj/connect_azure_obj
-snap_create_snapshot/create_snapshot
-snap_create_aws_cluster/create_aws_cluster
-snap_connect_aws_obj/connect_aws_obj
-snap_restore_snapshot/restore_snapshot
-Tier Data (Optional) <snap_tier_data/tier_data>
+snap2obj/azure_cluster
+snap2obj/connect_azure
+snap2obj/create_snapshot
+snap2obj/aws_cluster
+snap2obj/connect_aws
+snap2obj/restore_snapshot
+Tier Data (Optional) <snap2obj/tier_data>
 ```
 
 ```{toctree}
 :maxdepth: 2
-:caption: Grafana Lab
+:caption: Monitoring Lab
 :hidden:
 
-grafana_overview/grafana_overview
-grafana_lab/grafana_lab
+monitoring/gui
+monitoring/cli
+monitoring/api
 ```
 
 ```{toctree}
@@ -33,9 +34,9 @@ grafana_lab/grafana_lab
 :caption: S3 Lab
 :hidden:
 
-s3_create_cluster/create_s3_cluster
-s3_create_bucket/create_bucket
-s3_benchmark/benchmark_s3
+s3/create_cluster
+s3/create_bucket
+s3/benchmark
 ```
 
 ```{toctree}
@@ -43,9 +44,9 @@ s3_benchmark/benchmark_s3
 :caption: NFS Lab
 :hidden:
 
-nfs_create_cluster/create_nfs_cluster
-nfs_mount/mount_nfs
-nfs_test/test_nfs
+nfs/create_cluster
+nfs/mount
+nfs/test
 ```
 
 (welcome)=
@@ -79,7 +80,7 @@ Hands-on WEKA labs with real clusters, real clouds and real commands.
 
 :::::{grid-item}
 
-```{button-ref} snap_create_azure_cluster/create_azure_cluster
+```{button-ref} snap2obj/azure_cluster
 :ref-type: doc
 :class: lab-start
 
@@ -106,13 +107,13 @@ Snap2Obj: move a file system between clouds
 Snapshot a live file system on Azure, push it to object storage, and bring it back on a new cluster in AWS.
 
 {.lab-steps}
-1. {doc}`snap_create_azure_cluster/create_azure_cluster`
-2. {doc}`snap_connect_azure_obj/connect_azure_obj`
-3. {doc}`snap_create_snapshot/create_snapshot`
-4. {doc}`snap_create_aws_cluster/create_aws_cluster`
-5. {doc}`snap_connect_aws_obj/connect_aws_obj`
-6. {doc}`snap_restore_snapshot/restore_snapshot`
-7. {doc}`Tier Data (Optional) <snap_tier_data/tier_data>`
+1. {doc}`snap2obj/azure_cluster`
+2. {doc}`snap2obj/connect_azure`
+3. {doc}`snap2obj/create_snapshot`
+4. {doc}`snap2obj/aws_cluster`
+5. {doc}`snap2obj/connect_aws`
+6. {doc}`snap2obj/restore_snapshot`
+7. {doc}`Tier Data (Optional) <snap2obj/tier_data>`
 
 ::::
 
@@ -120,11 +121,11 @@ Snapshot a live file system on Azure, push it to object storage, and bring it ba
 
 :::::{grid-item}
 
-```{button-ref} grafana_overview/grafana_overview
+```{button-ref} monitoring/gui
 :ref-type: doc
 :class: lab-start
 
-Start the Grafana lab
+Start the monitoring lab
 ```
 
 ::::{card}
@@ -139,13 +140,14 @@ Start the Grafana lab
 ```
 
 {.lab-title}
-Grafana: see what your cluster is really doing
+Monitoring: see what your cluster is doing
 
-Follow the metrics out of the cluster, then write your own queries against them.
+Put a cluster under load, then watch it in the GUI, the CLI and the REST API.
 
 {.lab-steps}
-1. {doc}`grafana_overview/grafana_overview`
-2. {doc}`grafana_lab/grafana_lab`
+1. {doc}`monitoring/gui`
+2. {doc}`monitoring/cli`
+3. {doc}`monitoring/api`
 
 ::::
 
@@ -153,7 +155,7 @@ Follow the metrics out of the cluster, then write your own queries against them.
 
 :::::{grid-item}
 
-```{button-ref} s3_create_cluster/create_s3_cluster
+```{button-ref} s3/create_cluster
 :ref-type: doc
 :class: lab-start
 
@@ -179,9 +181,9 @@ S3: serve objects from your file system
 Turn on the S3 service, share a bucket, and see how fast it goes.
 
 {.lab-steps}
-1. {doc}`s3_create_cluster/create_s3_cluster`
-2. {doc}`s3_create_bucket/create_bucket`
-3. {doc}`s3_benchmark/benchmark_s3`
+1. {doc}`s3/create_cluster`
+2. {doc}`s3/create_bucket`
+3. {doc}`s3/benchmark`
 
 ::::
 
@@ -189,7 +191,7 @@ Turn on the S3 service, share a bucket, and see how fast it goes.
 
 :::::{grid-item}
 
-```{button-ref} nfs_create_cluster/create_nfs_cluster
+```{button-ref} nfs/create_cluster
 :ref-type: doc
 :class: lab-start
 
@@ -215,9 +217,9 @@ NFS: mount WEKA without a client
 Turn on the NFS service, mount it from plain Linux, then fail a server and keep writing.
 
 {.lab-steps}
-1. {doc}`nfs_create_cluster/create_nfs_cluster`
-2. {doc}`nfs_mount/mount_nfs`
-3. {doc}`nfs_test/test_nfs`
+1. {doc}`nfs/create_cluster`
+2. {doc}`nfs/mount`
+3. {doc}`nfs/test`
 
 ::::
 

@@ -10,7 +10,7 @@ You will use [elbencho](https://github.com/breuner/elbencho), an open source sto
 :class: tip
 
 - The bucket and access keys from Part 2
-- About 14 GB of free space in the **default** file system, plus 3 GB per client for the optional test
+- About 14 GB of free space in the file system that holds the bucket, plus 3 GB per client for the optional test
 ```
 
 ## Set up elbencho
@@ -28,15 +28,23 @@ You will use [elbencho](https://github.com/breuner/elbencho), an open source sto
 2.  If you opened a new terminal since Part 2, enter your keys again. elbencho reads them from the environment, so they never appear on the command line.
 
     ```bash
-    read -rp "Access key: " AWS_ACCESS_KEY_ID
-    read -rsp "Secret key: " AWS_SECRET_ACCESS_KEY
-    export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+    {
+      read -rp "Access key: " AWS_ACCESS_KEY_ID
+      read -rsp "Secret key: " AWS_SECRET_ACCESS_KEY; echo
+      export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+    }
     ```
 
 3.  List the S3 endpoints to test, separated by commas. Adding more backends spreads the load across the cluster.
 
-    ```bash
-    export S3_ENDPOINTS="https://<backend-1>:9000,https://<backend-2>:9000"
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
+    S3_ENDPOINTS="https://backend-1:9000,https://backend-2:9000"
+
+    # Any one of them, used for the clean up
+    S3_ENDPOINT="https://backend-1:9000"
     ```
 
 ## Test small objects
@@ -117,8 +125,11 @@ One client often runs out of network or CPU before the cluster does. To find the
 
 2.  On one client, list all the clients taking part.
 
-    ```bash
-    export CLIENTS="<client-1>,<client-2>"
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
+    CLIENTS="client-1,client-2"
     ```
 
 3.  Run the write and read tests across all of them. Each client writes its own objects, about 2.5 GiB per client here.
@@ -138,24 +149,31 @@ One client often runs out of network or CPU before the cluster does. To find the
 
 ## Clean up
 
-1.  On a WEKA backend, delete the bucket.
+1.  On the client, delete everything in the bucket. WEKA only removes a bucket that is empty.
 
     ```{warning}
-    This deletes everything in **lab-bucket**.
+    This permanently deletes every object in **lab-bucket**.
     ```
+
+    ```bash
+    aws s3 rm s3://lab-bucket --recursive \
+      --endpoint-url $S3_ENDPOINT --no-verify-ssl
+    ```
+
+2.  On a WEKA backend, remove the bucket.
 
     ```bash
     weka s3 bucket remove lab-bucket
     ```
 
-2.  Remove the lab user.
+3.  Remove the lab user.
 
     ```bash
     weka s3 policy detach lab-s3-user
     weka user remove lab-s3-user
     ```
 
-3.  If nothing else uses S3 on this cluster, stop the service.
+4.  If nothing else uses S3 on this cluster, stop the service.
 
     ```bash
     weka s3 cluster remove

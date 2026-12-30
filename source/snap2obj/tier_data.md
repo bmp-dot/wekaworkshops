@@ -9,13 +9,9 @@ So far the object store has only held snapshots. WEKA can also use it for live d
 ```{admonition} Before you start
 :class: tip
 
-- The AWS cluster, with the **azure-obs** bucket connected in {doc}`Part 5 <../snap_connect_aws_obj/connect_aws_obj>`
+- The AWS cluster, with the **azure-obs** bucket connected in {doc}`Part 5 <connect_aws>`
 - A client that already has a WEKA file system mounted
 - 20 GiB of SSD capacity not assigned to any file system
-```
-
-```{note}
-These commands use WEKA 5.1 syntax. In 6.0, use `--fs-group tiered` instead of the plain group name in `weka fs add`, and `--ssd-retention` instead of `--target-ssd-retention`.
 ```
 
 ## Create a tiered file system
@@ -30,20 +26,42 @@ Run these on a WEKA backend.
 
 2.  Create a file system group with a tiering policy. New data is copied to the object store after 1 hour, and WEKA aims to keep the SSD copy for 3 hours.
 
+    ::::{div} ver v50 v51
     ```bash
     # start-demote can be at most one third of target-ssd-retention
     weka fs group add tiered \
       --target-ssd-retention=3h \
       --start-demote=1h
     ```
+    ::::
+
+    ::::{div} ver v60
+    ```bash
+    # start-demote can be at most one third of ssd-retention
+    weka fs group add tiered \
+      --ssd-retention=3h \
+      --start-demote=1h
+    ```
+    ::::
 
 3.  Create a file system in that group. It offers 100 GiB of space but uses only 20 GiB of SSD. The object store holds the rest.
 
+    ::::{div} ver v50 v51
     ```bash
     weka fs add tiered-fs tiered 100GiB \
       --obs-name azure-obs \
       --ssd-capacity 20GiB
     ```
+    ::::
+
+    ::::{div} ver v60
+    ```bash
+    weka fs add tiered-fs 100GiB \
+      --fs-group tiered \
+      --obs-name azure-obs \
+      --ssd-capacity 20GiB
+    ```
+    ::::
 
     ```{tip}
     If there is not enough free SSD capacity, another file system is probably using all of it. In a lab, you can shrink that one with `weka fs update <name> --total-capacity <smaller-size>`. The new size must still fit the data already in it.
@@ -59,25 +77,39 @@ Run these on a WEKA backend.
 
 Run the rest of the lab on the client.
 
-1.  Mount the new file system.
+1.  Set the address of a backend in the AWS cluster.
+
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
+    WEKA_BACKEND="192.0.2.20"
+    ```
+
+2.  Mount the new file system.
 
     ```bash
     sudo mkdir -p /mnt/tiered
-    sudo mount -t wekafs <backend-address>/tiered-fs /mnt/tiered
+    sudo mount -t wekafs $WEKA_BACKEND/tiered-fs /mnt/tiered
     sudo chmod 777 /mnt/tiered
     ```
 
-2.  Write a 1 GiB file and save its checksum.
+3.  Write a 1 GiB file and save its checksum.
 
     ```bash
     dd if=/dev/urandom of=/mnt/tiered/testfile bs=1M count=1024
     md5sum /mnt/tiered/testfile | tee ~/before.md5
     ```
 
-3.  Log in, then check where the file is stored. All of it should be under **SSD (write-cache)**, with nothing in object storage yet.
+4.  Log in.
 
     ```bash
     weka user login
+    ```
+
+5.  Check where the file is stored. All of it should be under **SSD (write-cache)**, with nothing in object storage yet.
+
+    ```bash
     weka fs tier location /mnt/tiered/testfile
     ```
 

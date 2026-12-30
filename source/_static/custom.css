@@ -116,6 +116,33 @@ section:has(> .eyebrow) > h1 {
 .part-extra { --part: 1; } .part-extra::before { content: "+"; }
 .of-1 { --of: 1; } .of-2 { --of: 2; } .of-3 { --of: 3; } .of-6 { --of: 6; }
 
+/* WEKA version picker. Blocks marked "ver" show only for the versions they list.
+   Without JavaScript, the page shows 5.1. */
+.ver { display: none; }
+html:not([data-weka]) .v51,
+html[data-weka="5.0"] .v50,
+html[data-weka="5.1"] .v51,
+html[data-weka="6.0"] .v60 { display: block; }
+.ver > :last-child { margin-bottom: 0; }
+.version-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.75rem;
+  margin: 0 0 1.5rem;
+}
+.version-picker label { font-weight: 600; }
+.version-picker select {
+  padding: 0.35rem 0.6rem;
+  border: 1px solid var(--color-brand-primary);
+  border-radius: 8px;
+  background: var(--color-background-primary);
+  color: var(--color-foreground-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.version-picker span { color: var(--color-foreground-secondary); font-size: 0.9rem; }
+
 /* Numbered lab steps. lab.js swaps the number for a button you can check off. */
 article section:not(.landing) > ol { padding-left: 0; list-style: none; counter-reset: step; }
 article section:not(.landing) > ol > li {
@@ -219,20 +246,6 @@ article img.can-zoom:focus-visible { outline: 3px solid var(--color-brand-primar
 .part-finish button:hover, .part-finish a:hover { background: #e2ccff; color: #3b0a7a; }
 .part-finish :focus-visible { outline: 3px solid #7dffb0; outline-offset: 3px; }
 .burst { position: fixed; inset: 0; z-index: 1000; width: 100%; height: 100%; pointer-events: none; }
-
-/* Data flow diagram: an ordered list drawn as connected boxes */
-.flow ol { display: flex; flex-wrap: wrap; gap: 0.75rem 2rem; margin: 1.5rem 0; padding: 0; list-style: none; }
-.flow ol > li {
-  position: relative;
-  margin: 0;
-  padding: 0.5rem 0.75rem;
-  border: 1px solid var(--color-brand-primary);
-  border-radius: 8px;
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-.flow li p { margin: 0 !important; }
-.flow li:not(:last-child)::after { content: "→"; position: absolute; top: 50%; right: -1.5rem; transform: translateY(-50%); color: var(--color-brand-primary); }
 
 /* As many lab cards per row as fit; new labs wrap onto the next row */
 .landing .sd-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 1.5rem; margin: 0; }
@@ -381,3 +394,11 @@ readthedocs-flyout { display: none !important; }
 .lab-toggle[aria-expanded="true"]::after { transform: rotate(45deg); }
 .lab-toggle:hover { color: var(--color-sidebar-link-active); }
 .lab-toggle:focus-visible { outline: 3px solid var(--color-brand-primary); outline-offset: -3px; }
+
+/* Blocks of values the reader edits before pasting anything else */
+div.literal-block-wrapper:has(.your-values) { border: 2px solid #7a00e6; border-radius: 8px; overflow: hidden; }
+article div.literal-block-wrapper:has(.your-values) div.code-block-caption { background: #7a00e6; border: 0; border-radius: 0; color: #fff; font-size: .8rem; font-weight: 600; padding: .35rem .75rem; text-align: left; }
+div.literal-block-wrapper:has(.your-values) .caption-text { color: #fff; }
+div.literal-block-wrapper:has(.your-values) div.highlight, div.literal-block-wrapper:has(.your-values) pre { border: 0; border-radius: 0; margin: 0; }
+div.literal-block-wrapper:has(.your-values) { margin: 1rem 0; }
+div.literal-block-wrapper:has(.your-values) div[class*="highlight-"] { margin: 0; }

@@ -9,7 +9,7 @@ WEKA can serve the same file system over POSIX and S3. In this lab you will turn
 ```{admonition} Before you start
 :class: tip
 
-- A running WEKA 5.1 cluster with a file system named **default**
+- A running WEKA cluster with a file system
 - 100 GB of free capacity for the protocol configuration file system
 - Cluster admin access to the WEKA CLI on a backend
 - Port 9000 open between your client and the backends
@@ -23,21 +23,35 @@ WEKA can serve the same file system over POSIX and S3. In this lab you will turn
     weka user login
     ```
 
-2.  Check whether the configuration file system already exists. WEKA protocols such as S3 and NFS share it, so you only need one per cluster.
+2.  Set the names of your file system and file system group. Both are **default** on many clusters. `weka fs` and `weka fs group` list yours.
+
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
+    FS_NAME="default"      # file system where new buckets go
+    FS_GROUP="default"     # file system group
+    ```
+
+3.  Check whether the configuration file system already exists. WEKA protocols such as S3 and NFS share it, so you only need one per cluster.
 
     ```bash
     weka fs
     ```
 
-3.  If `.config_fs` is not listed, create it. Do not use tiering or thin provisioning for this file system.
+4.  If `.config_fs` is not listed, create it. Do not use tiering or thin provisioning for this file system.
 
+    ::::{div} ver v50 v51
     ```bash
-    weka fs add .config_fs default 100GB
+    weka fs add .config_fs $FS_GROUP 100GB
     ```
+    ::::
 
-    ```{note}
-    The second value is the file system group. If your group is not called **default**, use your own group name.
+    ::::{div} ver v60
+    ```bash
+    weka fs add .config_fs 100GB --fs-group $FS_GROUP
     ```
+    ::::
 
 ## Start the S3 service
 
@@ -69,27 +83,40 @@ WEKA can serve the same file system over POSIX and S3. In this lab you will turn
     Your IDs may be different. Go by the container name, not the number, and check that each one is **UP**.
     ```
 
-3.  Save the frontend IDs as a comma-separated list with no spaces. Replace the example with your own IDs.
+3.  Save the frontend IDs as a comma-separated list with no spaces.
 
-    ```bash
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
     # One frontend0 container ID per backend
-    export S3_CONTAINERS="12,13,14,15,16,17"
+    S3_CONTAINERS="12,13,14,15,16,17"
     ```
 
-4.  Create the S3 cluster on those containers. `.config_fs` holds the S3 configuration, **default** is where new buckets go unless you choose another file system, and 9000 is the port clients connect to.
+4.  Create the S3 cluster on those containers. `.config_fs` holds the S3 configuration, your file system is where new buckets go unless you choose another, and 9000 is the port clients connect to.
 
+    ::::{div} ver v50
     ```bash
-    weka s3 cluster add .config_fs \
-      --default-fs-name default \
+    weka s3 cluster add $FS_NAME .config_fs \
       --port 9000 \
       --container $S3_CONTAINERS
     ```
+    ::::
+
+    ::::{div} ver v51 v60
+    ```bash
+    weka s3 cluster add .config_fs \
+      --default-fs-name $FS_NAME \
+      --port 9000 \
+      --container $S3_CONTAINERS
+    ```
+    ::::
 
     ```{tip}
     To run S3 on every backend, replace the `--container` line with `--all-servers`.
     ```
 
-5.  Check that every container you listed reports ready. This can take a minute.
+5.  Check the service on every container you listed. Repeat this until they are all ready.
 
     ```bash
     weka s3 cluster status

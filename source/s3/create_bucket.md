@@ -10,33 +10,50 @@ The S3 service is running, but nobody can use it yet. You will create a bucket, 
 
 Run these on a WEKA backend.
 
-1.  Create a bucket on the **default** file system.
+1.  Set the file system that will hold the bucket.
 
-    ```bash
-    weka s3 bucket add lab-bucket --fs-name default
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
+    FS_NAME="default"      # file system to use
     ```
 
-2.  Choose a password for the new user. It needs at least 8 characters, with an uppercase letter, a lowercase letter, and a number or special character. This command keeps it off the screen and out of your shell history.
+2.  Create the bucket.
 
     ```bash
-    read -rs S3_PASSWORD
+    weka s3 bucket add lab-bucket --fs-name $FS_NAME
     ```
 
-3.  Create a user with the **s3** role.
+3.  Choose a password for the new user. It needs at least 8 characters, with an uppercase letter, a lowercase letter, and a number or special character. This command keeps it off the screen and out of your shell history.
+
+    ```bash
+    { read -rsp "New password: " S3_PASSWORD; echo; }
+    ```
+
+4.  Create a user with the **s3** role.
 
     ```bash
     weka user add lab-s3-user s3 "$S3_PASSWORD"
     ```
 
-4.  Give the user read and write access. WEKA creates the user's access key and secret key at the same time.
+5.  Give the user read and write access.
 
     ```bash
     weka s3 policy attach readwrite lab-s3-user
     ```
 
+    ::::{div} ver v50
     ```{important}
-    The secret key is shown only once, so save both keys somewhere safe. If you lose them, run `weka s3 user keys-generate --user lab-s3-user` to get a new pair. The old pair stops working immediately.
+    In 5.0, the S3 user's name is the access key and the password is the secret key. Use **lab-s3-user** and the password you just chose when you are asked for the keys below.
     ```
+    ::::
+
+    ::::{div} ver v51 v60
+    ```{important}
+    WEKA creates the user's access key and secret key at the same time, and shows the secret key only once. Save both somewhere safe. If you lose them, run `weka s3 user keys-generate --user lab-s3-user` to get a new pair. The old pair stops working.
+    ```
+    ::::
 
 ## Store your first object
 
@@ -45,15 +62,23 @@ Run these on a client with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/
 1.  Enter your keys. You will be prompted for each one.
 
     ```bash
-    read -rp "Access key: " AWS_ACCESS_KEY_ID
-    read -rsp "Secret key: " AWS_SECRET_ACCESS_KEY
-    export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+    {
+      read -rp "Access key: " AWS_ACCESS_KEY_ID
+      read -rsp "Secret key: " AWS_SECRET_ACCESS_KEY; echo
+      export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+    }
     ```
 
-2.  Point to one of the backends that serves S3.
+2.  Point to one of the backends that serves S3, by name or IP address.
 
-    ```bash
-    export S3_ENDPOINT="https://<backend-address>:9000"
+    ```{code-block} bash
+    :caption: Your values: edit these, and set them again in any new terminal
+    :class: your-values
+
+    S3_ENDPOINT="https://backend-1:9000"
+
+    # Where the WEKA client mounts the file system, if it does
+    WEKA_MOUNT="/mnt/weka"
     ```
 
 3.  Check that the client can reach it. Any HTTP code, even 403, means S3 is answering. `000` means there is no connection, so check the address and that port 9000 is open.
@@ -95,10 +120,10 @@ Run these on a client with the [AWS CLI](https://docs.aws.amazon.com/cli/latest/
       --endpoint-url $S3_ENDPOINT --no-verify-ssl
     ```
 
-8.  If this client also has the **default** file system mounted at `/mnt/weka`, read the same object as a file. There is no copy: S3 and POSIX share the data.
+8.  If this client also has the file system mounted with the WEKA client, read the same object as a file. There is no copy: S3 and POSIX share the data.
 
     ```bash
-    sudo cat /mnt/weka/lab-bucket/hello.txt
+    sudo cat $WEKA_MOUNT/lab-bucket/hello.txt
     ```
 
 ## Test a multipart upload

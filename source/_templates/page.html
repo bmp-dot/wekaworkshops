@@ -1,9 +1,11 @@
 {% extends "!page.html" %}
 
-{# Start in light mode, whatever the system setting, until the visitor picks a theme #}
+{# Apply the saved WEKA version before the page draws. Start in light mode, whatever
+   the system setting, until the visitor picks a theme #}
 {% block extrahead %}
 {{ super() }}
 <script>
+  try { document.documentElement.dataset.weka = JSON.parse(localStorage.getItem("weka-version")) || "5.1"; } catch (e) { /* storage blocked */ }
   try { localStorage.getItem("theme") || localStorage.setItem("theme", "light"); } catch (e) { /* storage blocked */ }
 </script>
 {% endblock %}
