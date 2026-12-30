@@ -104,7 +104,29 @@ function markFinishedPages() {
   });
 }
 
+// Labs in the sidebar start collapsed, except the one you are in.
+function makeLabsCollapsible() {
+  document.querySelectorAll('.sidebar-tree .caption').forEach(function (caption, i) {
+    const list = caption.nextElementSibling;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'lab-toggle';
+    list.id = 'lab-pages-' + i;
+    button.setAttribute('aria-controls', list.id);
+    button.append(...caption.childNodes);
+    caption.append(button);
+    const setOpen = function (open) {
+      list.classList.toggle('open', open);
+      list.classList.toggle('closed', !open);
+      button.setAttribute('aria-expanded', open);
+    };
+    button.addEventListener('click', () => setOpen(!list.classList.contains('open')));
+    setOpen(list.classList.contains('current'));
+  });
+}
+
 document.addEventListener('DOMContentLoaded', function () {
+  makeLabsCollapsible();
   markFinishedPages();
   const eyebrow = document.querySelector('.eyebrow');
   if (!eyebrow) return;

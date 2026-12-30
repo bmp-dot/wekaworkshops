@@ -347,3 +347,37 @@ body:has(.landing) footer, .landing .sd-container-fluid { box-sizing: border-box
 
 /* Hide the Read the Docs version menu; the site has only one version. */
 readthedocs-flyout { display: none !important; }
+
+/* Collapsible labs in the sidebar. lab.js adds the button; the scripting query
+   avoids a flash of open lists and leaves them open when JavaScript is off. */
+@media (scripting: enabled) {
+  .sidebar-tree .caption + ul:not(.current, .open), .sidebar-tree .caption + ul.closed { display: none; }
+}
+.sidebar-tree .caption:has(.lab-toggle) { margin-top: 0.5rem; padding: 0; }
+.sidebar-tree .lab-toggle > .caption-text { margin: 0; padding: 0; font-size: inherit; }
+.lab-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 0.5rem var(--sidebar-item-spacing-horizontal);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  text-transform: inherit;
+  cursor: pointer;
+}
+.lab-toggle::after {
+  content: "";
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+.lab-toggle[aria-expanded="true"]::after { transform: rotate(45deg); }
+.lab-toggle:hover { color: var(--color-sidebar-link-active); }
+.lab-toggle:focus-visible { outline: 3px solid var(--color-brand-primary); outline-offset: -3px; }
